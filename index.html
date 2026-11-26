@@ -1,0 +1,1174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Loanly</title>
+<meta name="description" content="Loanly: see the real cost before you sign. Check loans, know your DSR and plan your way out of debt.">
+<meta name="theme-color" content="#FFF0F6">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Loanly">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+html, body { height: 100%; margin: 0; background: #FFF0F6; }
+body { overscroll-behavior: none; -webkit-tap-highlight-color: transparent; }
+#app { height: 100%; }
+input, button { touch-action: manipulation; }
+input[type=number], input[type=text] { font-size: 16px !important; }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<template id="loanly-template">
+<div style="width: 100%; max-width: 560px; margin: 0 auto; height: 100%; padding-top: env(safe-area-inset-top); padding-bottom: env(safe-area-inset-bottom); box-sizing: border-box; display: flex; flex-direction: column; background: #FFF0F6; color: #2A0F1D; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; overflow: hidden; position: relative">
+
+  <sc-if value="{{chrome}}" hint-placeholder-val="{{ true }}">
+  <header style="display: flex; align-items: center; justify-content: space-between; padding: 20px 20px 12px 20px; background: #FFF0F6">
+    <div style="display: flex; align-items: center; gap: 10px">
+      <div style="width: 36px; height: 36px; border-radius: 10px; background: #E0177A; display: flex; align-items: center; justify-content: center">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6"></circle><path d="M20 20l-4.5-4.5"></path><path d="M9 11h4"></path></svg>
+      </div>
+      <div style="display: flex; flex-direction: column"><span style="font-size: 18px; font-weight: 800; letter-spacing: -0.3px">Loanly</span>
+        <span style="font-size: 11px; color: #6B4A5A">See the real cost before you sign</span>
+      </div>
+    </div>
+    <span style="font-size: 13px; font-weight: 600; color: #6B4A5A">{{screenTitle}}</span>
+  </header>
+  </sc-if>
+
+  <main style="flex: 1; overflow-y: auto; padding: 4px 16px 16px 16px; display: flex; flex-direction: column; gap: 14px">
+
+    <sc-if value="{{toastOn}}" hint-placeholder-val="{{ false }}">
+      <div role="status" style="background: #2A0F1D; color: #FFFFFF; border-radius: 12px; padding: 12px 14px; font-size: 13px; line-height: 1.45">{{toast}}</div>
+    </sc-if>
+
+    <!-- HOME -->
+    <sc-if value="{{isHome}}" hint-placeholder-val="{{ true }}">
+      <div style="display: flex; flex-direction: column; gap: 14px">
+        <div style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 22px; font-weight: 800; letter-spacing: -0.4px">Hi {{userName}},</span>
+          <span style="font-size: 14px; color: #6B4A5A">Here's how your loans sit against your pay.</span>
+        </div>
+
+        <section style="background: #FFFFFF; border-radius: 18px; padding: 18px; display: flex; flex-direction: column; gap: 12px; border: 1px solid #F8D7E6">
+          <div style="display: flex; justify-content: space-between; align-items: baseline">
+            <span style="font-size: 13px; font-weight: 600; color: #6B4A5A">DSR meter (debt service ratio)</span>
+            <span style="font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 999px; background: {{homeLevel.bg}}; color: {{homeLevel.text}}">{{homeLevel.label}}</span>
+          </div>
+          <div style="display: flex; align-items: baseline; gap: 8px">
+            <span style="font-size: 44px; font-weight: 800; letter-spacing: -1.5px">{{homeDti}}%</span>
+            <span style="font-size: 13px; color: #6B4A5A">of take-home pay goes to loans</span>
+          </div>
+          <div style="height: 12px; background: #FBE3EE; border-radius: 999px; overflow: hidden">
+            <div style="width: {{homeDtiW}}%; height: 100%; background: {{homeLevel.fill}}; border-radius: 999px"></div>
+          </div>
+          <div style="display: flex; justify-content: space-between; font-size: 11px; color: #6B4A5A">
+            <span>0%</span><span>30% amber</span><span>40% red</span><span>60%+</span>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 4px; border-top: 1px solid #F8D7E6; padding-top: 12px">
+            <div style="display: flex; justify-content: space-between">
+              <label for="homepay" style="font-size: 13px; font-weight: 600">Take-home pay</label>
+              <span style="font-size: 15px; font-weight: 800">{{payF}}</span>
+            </div>
+            <input id="homepay" type="range" min="1500" max="8000" step="100" value="{{pay}}" onInput="{{onPay}}" onChange="{{onPay}}" style="width: 100%; accent-color: #E0177A; height: 28px">
+            <span style="font-size: 11px; color: #6B4A5A">Drag to see how your pay changes the meter. Adding or paying off a loan moves it too.</span>
+          </div>
+          <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+            <div style="background: #FFF0F6; border-radius: 12px; padding: 10px 12px; display: flex; flex-direction: column; gap: 2px">
+              <span style="font-size: 11px; color: #6B4A5A">Monthly repayments</span>
+              <span style="font-size: 17px; font-weight: 700">{{homeMonthly}}</span>
+            </div>
+            <div style="background: #FFF0F6; border-radius: 12px; padding: 10px 12px; display: flex; flex-direction: column; gap: 2px">
+              <span style="font-size: 11px; color: #6B4A5A">Total still owed</span>
+              <span style="font-size: 17px; font-weight: 700">{{homeOwed}}</span>
+            </div>
+          </div>
+        </section>
+
+        <sc-if value="{{homeAlert}}" hint-placeholder-val="{{ false }}">
+          <section style="background: {{homeLevel.bg}}; border-radius: 16px; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px">
+            <span style="font-size: 14px; font-weight: 700; color: {{homeLevel.text}}">Early warning</span>
+            <span style="font-size: 13px; line-height: 1.5; color: #2A0F1D">{{homeAlertText}}</span>
+            <button type="button" onClick="{{goLearn}}" style="align-self: flex-start; min-height: 44px; padding: 0 16px; border-radius: 12px; border: none; background: #2A0F1D; color: #FFFFFF; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer">Get free help from AKPK</button>
+          </section>
+        </sc-if>
+
+        <span style="font-size: 13px; font-weight: 700; color: #6B4A5A; margin-top: 4px">What do you want to do?</span>
+        <div style="display: flex; flex-direction: column; gap: 10px">
+          <button type="button" onClick="{{goCheck}}" style="display: flex; align-items: center; gap: 14px; text-align: left; background: #E0177A; color: #FFFFFF; border: none; border-radius: 16px; padding: 16px; font: inherit; cursor: pointer; min-height: 72px">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3 8-8"></path><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"></path></svg>
+            <span style="display: flex; flex-direction: column; gap: 2px">
+              <span style="font-size: 15px; font-weight: 700">Before-You-Borrow Check</span>
+              <span style="font-size: 12px; color: #FFFFFF">Thinking of a loan? See its true cost first.</span>
+            </span>
+          </button>
+          <button type="button" onClick="{{goDsr}}" style="display: flex; align-items: center; gap: 14px; text-align: left; background: #FFFFFF; color: #2A0F1D; border: 1px solid #F8D7E6; border-radius: 16px; padding: 16px; font: inherit; cursor: pointer; min-height: 72px">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#E0177A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 16a8 8 0 0 1 16 0"></path><path d="M12 16l4-5"></path></svg>
+            <span style="display: flex; flex-direction: column; gap: 2px">
+              <span style="font-size: 15px; font-weight: 700">DSR Calculator</span>
+              <span style="font-size: 12px; color: #6B4A5A">See your DSR the way a bank sees it</span>
+            </span>
+          </button>
+          <button type="button" onClick="{{goLoans}}" style="display: flex; align-items: center; gap: 14px; text-align: left; background: #FFFFFF; color: #2A0F1D; border: 1px solid #F8D7E6; border-radius: 16px; padding: 16px; font: inherit; cursor: pointer; min-height: 72px">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#E0177A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"></rect><path d="M3 10h18"></path></svg>
+            <span style="display: flex; flex-direction: column; gap: 2px">
+              <span style="font-size: 15px; font-weight: 700">My loans ({{loanCount}})</span>
+              <span style="font-size: 12px; color: #6B4A5A">All your loans and due dates in one place</span>
+            </span>
+          </button>
+          <button type="button" onClick="{{goPlan}}" style="display: flex; align-items: center; gap: 14px; text-align: left; background: #FFFFFF; color: #2A0F1D; border: 1px solid #F8D7E6; border-radius: 16px; padding: 16px; font: inherit; cursor: pointer; min-height: 72px">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#E0177A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"></path><path d="M14 7h7v7"></path></svg>
+            <span style="display: flex; flex-direction: column; gap: 2px">
+              <span style="font-size: 15px; font-weight: 700">Payoff Planner</span>
+              <span style="font-size: 12px; color: #6B4A5A">{{homePlanSub}}</span>
+            </span>
+          </button>
+        </div>
+      </div>
+    </sc-if>
+
+    <!-- WELCOME -->
+    <sc-if value="{{isWelcome}}" hint-placeholder-val="{{ false }}">
+      <div style="display: flex; flex-direction: column; gap: 18px; padding: 12px 8px 8px 8px">
+        <div style="display: flex; flex-direction: column; align-items: center; gap: 14px; text-align: center">
+          <div style="display: flex; align-items: flex-end; justify-content: center; gap: 4px">
+            <img src="mascot-wave.webp" alt="The Loanly mascot waving hello" style="width: 118px; height: 160px; object-fit: contain">
+            <span style="margin-bottom: 96px; background: #FFFFFF; border: 2px solid #E0177A; border-radius: 16px 16px 16px 4px; padding: 8px 12px; font-size: 13px; font-weight: 700; color: #2A0F1D; white-space: nowrap">Hi! Let's borrow smart.</span>
+          </div>
+          <span style="font-size: 30px; font-weight: 800; letter-spacing: -0.8px; line-height: 1.1">Loanly</span>
+          <span style="font-size: 15px; color: #6B4A5A; line-height: 1.5">See the real cost of a loan before you sign, and stay in control of every ringgit you owe.</span>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 10px">
+          <div style="display: flex; gap: 12px; align-items: center; background: #FFFFFF; border: 1px solid #F8D7E6; border-radius: 14px; padding: 12px 14px">
+            <span style="width: 32px; height: 32px; border-radius: 999px; background: #FFE0EE; color: #B3125F; font-weight: 800; font-size: 14px; display: flex; align-items: center; justify-content: center; flex-shrink: 0">1</span>
+            <span style="font-size: 13px; line-height: 1.45"><strong>Check any loan offer</strong>: turn the flat rate into the real rate.</span>
+          </div>
+          <div style="display: flex; gap: 12px; align-items: center; background: #FFFFFF; border: 1px solid #F8D7E6; border-radius: 14px; padding: 12px 14px">
+            <span style="width: 32px; height: 32px; border-radius: 999px; background: #FFE0EE; color: #B3125F; font-weight: 800; font-size: 14px; display: flex; align-items: center; justify-content: center; flex-shrink: 0">2</span>
+            <span style="font-size: 13px; line-height: 1.45"><strong>Know your DSR</strong>: the number banks use to judge you.</span>
+          </div>
+          <div style="display: flex; gap: 12px; align-items: center; background: #FFFFFF; border: 1px solid #F8D7E6; border-radius: 14px; padding: 12px 14px">
+            <span style="width: 32px; height: 32px; border-radius: 999px; background: #FFE0EE; color: #B3125F; font-weight: 800; font-size: 14px; display: flex; align-items: center; justify-content: center; flex-shrink: 0">3</span>
+            <span style="font-size: 13px; line-height: 1.45"><strong>Plan your way out</strong>: see your debt-free date.</span>
+          </div>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 12px">
+          <div style="display: flex; flex-direction: column; gap: 6px">
+            <label for="wname" style="font-size: 13px; font-weight: 600">What should we call you?</label>
+            <input id="wname" type="text" value="{{userName}}" onInput="{{onName}}" onChange="{{onName}}" style="min-height: 48px; border-radius: 12px; border: 1px solid #EBC3D6; padding: 0 14px; font: inherit; font-size: 15px; color: #2A0F1D; background: #FFFFFF">
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 6px">
+            <label for="wpay" style="font-size: 13px; font-weight: 600">Monthly take-home pay (RM, after EPF, SOCSO and tax)</label>
+            <input id="wpay" type="number" min="500" step="50" value="{{pay}}" onInput="{{onPay}}" onChange="{{onPay}}" style="min-height: 48px; border-radius: 12px; border: 1px solid #EBC3D6; padding: 0 14px; font: inherit; font-size: 15px; color: #2A0F1D; background: #FFFFFF">
+          </div>
+          <button type="button" onClick="{{goHome}}" style="min-height: 54px; border-radius: 14px; border: none; background: #E0177A; color: #FFFFFF; font: inherit; font-size: 16px; font-weight: 800; cursor: pointer">Get started</button>
+          <span style="font-size: 12px; color: #6B4A5A; text-align: center">Free to use. We never sell you loans.</span>
+        </div>
+      </div>
+    </sc-if>
+
+    <!-- DSR -->
+    <sc-if value="{{isDsr}}" hint-placeholder-val="{{ false }}">
+      <div style="display: flex; flex-direction: column; gap: 14px">
+        <div style="display: flex; flex-direction: column; gap: 2px">
+          <span style="font-size: 22px; font-weight: 800; letter-spacing: -0.4px">DSR Calculator</span>
+          <span style="font-size: 13px; color: #6B4A5A; line-height: 1.45">Debt service ratio: how much of your take-home pay goes to debt each month. Banks check this before approving any loan.</span>
+        </div>
+        <section style="background: #FFFFFF; border: 1px solid #F8D7E6; border-radius: 18px; padding: 16px; display: flex; flex-direction: column; gap: 12px">
+          <div style="display: flex; flex-direction: column; gap: 6px">
+            <label for="dpay" style="font-size: 13px; font-weight: 700">Net monthly income (RM)</label>
+            <input id="dpay" type="number" min="500" step="50" value="{{pay}}" onInput="{{onPay}}" onChange="{{onPay}}" style="min-height: 44px; border-radius: 10px; border: 1px solid #EBC3D6; padding: 0 12px; font: inherit; font-size: 15px; font-weight: 600; color: #2A0F1D; background: #FFFFFF">
+          </div>
+          <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid #F8D7E6; padding-top: 10px">
+            <span style="font-size: 13px; font-weight: 700">Monthly repayments (RM)</span>
+            <button type="button" onClick="{{fillDsr}}" style="min-height: 36px; padding: 0 12px; border-radius: 999px; border: 1px solid #E0177A; background: #FFFFFF; color: #E0177A; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer">Fill from My loans</button>
+          </div>
+          <sc-for list="{{dsrRows}}" as="d" hint-placeholder-count="7">
+            <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px">
+              <label for="{{d.id}}" style="font-size: 13px; line-height: 1.35; flex: 1">{{d.label}}</label>
+              <input id="{{d.id}}" type="number" min="0" step="10" value="{{d.value}}" onInput="{{d.set}}" onChange="{{d.set}}" style="width: 110px; min-height: 44px; border-radius: 10px; border: 1px solid #EBC3D6; padding: 0 10px; font: inherit; font-size: 14px; font-weight: 600; color: #2A0F1D; background: #FFFFFF; text-align: right">
+            </div>
+          </sc-for>
+        </section>
+        <section style="background: {{dsrLevel.bg}}; border-radius: 18px; padding: 18px; display: flex; flex-direction: column; gap: 10px">
+          <div style="display: flex; justify-content: space-between; align-items: center">
+            <span style="font-size: 13px; font-weight: 700; color: {{dsrLevel.text}}">Your DSR</span>
+            <span style="font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 999px; background: #FFFFFF; color: {{dsrLevel.text}}">{{dsrLevel.label}}</span>
+          </div>
+          <span style="font-size: 44px; font-weight: 800; letter-spacing: -1.5px">{{dsrPct}}%</span>
+          <span style="font-size: 13px; line-height: 1.5">{{dsrTotal}} in repayments ÷ {{payF}} income × 100</span>
+          <div style="height: 10px; background: #FFFFFF; border-radius: 999px; overflow: hidden">
+            <div style="width: {{dsrW}}%; height: 100%; background: {{dsrLevel.fill}}; border-radius: 999px"></div>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 6px; border-top: 1px solid rgba(42,15,29,0.12); padding-top: 10px">
+            <span style="font-size: 13px; line-height: 1.5"><strong>How a bank may see it:</strong> {{bankView}}</span>
+            <span style="font-size: 13px; line-height: 1.5"><strong>Our healthy guide:</strong> {{roomText}}</span>
+          </div>
+        </section>
+        <span style="font-size: 12px; color: #6B4A5A; line-height: 1.5">Each bank sets its own DSR limit, often based on your income level. A bank's limit is the most it will lend, not a safe target.</span>
+      </div>
+    </sc-if>
+
+    <!-- CHECK -->
+    <sc-if value="{{isCheck}}" hint-placeholder-val="{{ false }}">
+      <div style="display: flex; flex-direction: column; gap: 14px">
+        <div style="display: flex; flex-direction: column; gap: 2px">
+          <span style="font-size: 22px; font-weight: 800; letter-spacing: -0.4px">Before-You-Borrow Check</span>
+          <span style="font-size: 13px; color: #6B4A5A; line-height: 1.45">Pick the kind of loan, then type in the offer exactly as it's advertised.</span>
+        </div>
+
+        <section style="background: #FFFFFF; border-radius: 18px; padding: 16px; display: flex; flex-direction: column; gap: 16px; border: 1px solid #F8D7E6">
+          <div style="display: flex; flex-direction: column; gap: 8px">
+            <span style="font-size: 13px; font-weight: 600">Type of loan</span>
+            <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px">
+              <sc-for list="{{typeOpts}}" as="t" hint-placeholder-count="7">
+                <button type="button" onClick="{{t.pick}}" aria-pressed="{{t.pressed}}" style="min-height: 44px; border-radius: 10px; border: 1px solid {{t.border}}; background: {{t.bg}}; color: {{t.fg}}; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; padding: 0 4px">{{t.label}}</button>
+              </sc-for>
+            </div>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 8px">
+            <span style="font-size: 13px; font-weight: 600">Bank or lender</span>
+            <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px">
+              <sc-for list="{{lenderOpts}}" as="o" hint-placeholder-count="6">
+                <button type="button" onClick="{{o.pick}}" aria-pressed="{{o.pressed}}" style="min-height: 40px; border-radius: 10px; border: 1px solid {{o.border}}; background: {{o.bg}}; color: {{o.fg}}; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; padding: 4px 8px; text-align: left; line-height: 1.25">{{o.name}}</button>
+              </sc-for>
+            </div>
+            <span style="font-size: 12px; line-height: 1.45; color: #6B4A5A">{{lenderNote}}</span>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 6px">
+            <div style="display: flex; justify-content: space-between">
+              <label for="amt" style="font-size: 13px; font-weight: 600">{{amtLabel}}</label>
+              <span style="display: flex; align-items: center; gap: 6px"><span style="font-size: 14px; font-weight: 700; color: #6B4A5A">RM</span><input type="number" inputmode="decimal" min="0" step="any" aria-label="Type the loan amount in ringgit" value="{{amountInput}}" onChange="{{onAmountType}}" style="width: 120px; min-height: 40px; border-radius: 10px; border: 1px solid #EBC3D6; padding: 0 10px; font: inherit; font-size: 15px; font-weight: 800; color: #2A0F1D; background: #FFFFFF; text-align: right"></span>
+            </div>
+            <input id="amt" type="range" min="{{amtMin}}" max="{{amtMax}}" step="{{amtStep}}" value="{{amount}}" onInput="{{onAmount}}" onChange="{{onAmount}}" style="width: 100%; accent-color: #E0177A; height: 28px">
+          </div>
+          <sc-if value="{{showRate}}" hint-placeholder-val="{{ true }}">
+            <div style="display: flex; flex-direction: column; gap: 6px">
+              <div style="display: flex; justify-content: space-between">
+                <label for="rate" style="font-size: 13px; font-weight: 600">{{rateLabel}}</label>
+                <span style="display: flex; align-items: center; gap: 6px"><input type="number" inputmode="decimal" min="0" step="any" aria-label="Type the interest rate in percent" value="{{rateInput}}" onChange="{{onRateType}}" style="width: 84px; min-height: 40px; border-radius: 10px; border: 1px solid #EBC3D6; padding: 0 10px; font: inherit; font-size: 15px; font-weight: 800; color: #2A0F1D; background: #FFFFFF; text-align: right"><span style="font-size: 14px; font-weight: 700; color: #6B4A5A">%</span></span>
+              </div>
+              <input id="rate" type="range" min="{{rateMin}}" max="{{rateMax}}" step="{{rateStep}}" value="{{rate}}" onInput="{{onRate}}" onChange="{{onRate}}" style="width: 100%; accent-color: #E0177A; height: 28px">
+            </div>
+          </sc-if>
+          <sc-if value="{{showFixedRate}}" hint-placeholder-val="{{ false }}">
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px">
+              <span style="font-size: 13px; font-weight: 600">{{rateLabel}}</span>
+              <span style="font-size: 13px; font-weight: 800; text-align: right">{{fixedRateText}}</span>
+            </div>
+          </sc-if>
+          <div style="display: flex; flex-direction: column; gap: 8px">
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px">
+              <span style="font-size: 13px; font-weight: 600">{{termLabel}}</span>
+              <sc-if value="{{showTermInput}}" hint-placeholder-val="{{ true }}">
+                <span style="display: flex; align-items: center; gap: 5px">
+                  <input type="number" inputmode="numeric" min="0" max="50" step="1" aria-label="Loan period, years" value="{{termYInput}}" onChange="{{onTermYType}}" style="width: 52px; min-height: 40px; border-radius: 10px; border: 1px solid #EBC3D6; padding: 0 8px; font: inherit; font-size: 15px; font-weight: 800; color: #2A0F1D; background: #FFFFFF; text-align: right">
+                  <span style="font-size: 12px; font-weight: 700; color: #6B4A5A">yr</span>
+                  <input type="number" inputmode="numeric" min="0" max="11" step="1" aria-label="Loan period, extra months" value="{{termMInput}}" onChange="{{onTermMType}}" style="width: 52px; min-height: 40px; border-radius: 10px; border: 1px solid #EBC3D6; padding: 0 8px; font: inherit; font-size: 15px; font-weight: 800; color: #2A0F1D; background: #FFFFFF; text-align: right">
+                  <span style="font-size: 12px; font-weight: 700; color: #6B4A5A">mth</span>
+                </span>
+              </sc-if>
+            </div>
+            <span style="font-size: 12px; color: #6B4A5A">{{termF}}{{termHint}}</span>
+            <div style="display: grid; grid-template-columns: repeat({{termCols}}, minmax(0, 1fr)); gap: 6px">
+              <sc-for list="{{termOpts}}" as="y" hint-placeholder-count="6">
+                <button type="button" onClick="{{y.pick}}" aria-pressed="{{y.pressed}}" style="min-height: 48px; border-radius: 10px; border: 1px solid {{y.border}}; background: {{y.bg}}; color: {{y.fg}}; font: inherit; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; padding: 4px 2px"><span style="font-size: 12px; font-weight: 800">{{y.top}}</span><span style="font-size: 10px; font-weight: 600">{{y.sub}}</span></button>
+              </sc-for>
+            </div>
+          </div>
+          <div style="background: #FFF0F6; border-radius: 12px; padding: 10px 12px; display: flex; flex-direction: column; gap: 3px">
+            <span style="font-size: 12px; font-weight: 800; color: #B3125F">Good to know: {{typeLabel}}</span>
+            <span style="font-size: 12px; line-height: 1.5">{{typeTip}}</span>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 6px">
+            <label for="pay" style="font-size: 13px; font-weight: 600">Your take-home pay (RM per month)</label>
+            <input id="pay" type="number" min="500" step="50" value="{{pay}}" onChange="{{onPay}}" style="min-height: 44px; border-radius: 10px; border: 1px solid #EBC3D6; padding: 0 12px; font: inherit; font-size: 15px; font-weight: 600; color: #2A0F1D; background: #FFFFFF">
+          </div>
+        </section>
+
+        <section style="background: #FFFFFF; border-radius: 18px; padding: 16px; display: flex; flex-direction: column; gap: 12px; border: 1px solid #F8D7E6">
+          <span style="font-size: 13px; font-weight: 700; color: #6B4A5A">The real cost</span>
+          <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+            <div style="background: #FFF0F6; border-radius: 12px; padding: 10px 12px; display: flex; flex-direction: column; gap: 2px">
+              <span style="font-size: 11px; color: #6B4A5A">Advertised rate</span>
+              <span style="font-size: 18px; font-weight: 700">{{advF}}</span>
+            </div>
+            <div style="background: #FDF0DC; border-radius: 12px; padding: 10px 12px; display: flex; flex-direction: column; gap: 2px">
+              <span style="font-size: 11px; color: #7A3A00">Real rate (EIR)</span>
+              <span style="font-size: 18px; font-weight: 800; color: #7A3A00">{{eirF}}</span>
+            </div>
+            <div style="background: #FFF0F6; border-radius: 12px; padding: 10px 12px; display: flex; flex-direction: column; gap: 2px">
+              <span style="font-size: 11px; color: #6B4A5A">Monthly instalment</span>
+              <span style="font-size: 18px; font-weight: 700">{{monthlyF}}</span>
+            </div>
+            <div style="background: #FFF0F6; border-radius: 12px; padding: 10px 12px; display: flex; flex-direction: column; gap: 2px">
+              <span style="font-size: 11px; color: #6B4A5A">{{costLabel}}</span>
+              <span style="font-size: 18px; font-weight: 700">{{interestF}}</span>
+            </div>
+          </div>
+          <span style="font-size: 13px; line-height: 1.5">{{realNote}}</span>
+          <span style="font-size: 13px; line-height: 1.5">{{costLine}}</span>
+        </section>
+
+        <section style="background: {{checkLevel.bg}}; border-radius: 18px; padding: 16px; display: flex; flex-direction: column; gap: 10px">
+          <div style="display: flex; justify-content: space-between; align-items: center">
+            <span style="font-size: 13px; font-weight: 700; color: {{checkLevel.text}}">Can you afford it?</span>
+            <span style="font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 999px; background: #FFFFFF; color: {{checkLevel.text}}">{{checkLevel.label}}</span>
+          </div>
+          <span style="font-size: 14px; line-height: 1.5">With this loan, <strong>{{newDti}}%</strong> of your pay goes to loan repayments (now {{curDti}}%).</span>
+          <div style="height: 10px; background: #FFFFFF; border-radius: 999px; overflow: hidden">
+            <div style="width: {{newDtiW}}%; height: 100%; background: {{checkLevel.fill}}; border-radius: 999px"></div>
+          </div>
+          <sc-if value="{{checkWarn}}" hint-placeholder-val="{{ false }}">
+            <div style="display: flex; flex-direction: column; gap: 10px; border-top: 1px solid rgba(42,15,29,0.12); padding-top: 10px">
+              <span style="font-size: 14px; font-weight: 700">Pause for 24 hours?</span>
+              <span style="font-size: 13px; line-height: 1.5">{{suggestText}}</span>
+              <sc-if value="{{canSuggest}}" hint-placeholder-val="{{ true }}">
+                <button type="button" onClick="{{useSuggest}}" style="min-height: 44px; border-radius: 12px; border: 1px solid #2A0F1D; background: #FFFFFF; color: #2A0F1D; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer">Try {{suggestF}} instead</button>
+              </sc-if>
+              <button type="button" onClick="{{setRemind}}" style="min-height: 44px; border-radius: 12px; border: none; background: #2A0F1D; color: #FFFFFF; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer">{{remindLabel}}</button>
+            </div>
+          </sc-if>
+        </section>
+
+        <sc-if value="{{notAdding}}" hint-placeholder-val="{{ true }}">
+          <button type="button" onClick="{{startAdd}}" style="width: 100%; min-height: 52px; border-radius: 14px; border: 1px solid #EBC3D6; background: #FFFFFF; color: #2A0F1D; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer">I took this loan: add it to My loans</button>
+        </sc-if>
+        <sc-if value="{{adding}}" hint-placeholder-val="{{ false }}">
+          <section style="background: #FFFFFF; border: 2px solid #E0177A; border-radius: 18px; padding: 16px; display: flex; flex-direction: column; gap: 12px">
+            <span style="font-size: 15px; font-weight: 800">Name this loan</span>
+            <span style="font-size: 13px">Type: <strong>{{typeLabel}}</strong></span>
+            <div style="display: flex; flex-direction: column; gap: 6px">
+              <label for="lname" style="font-size: 13px; font-weight: 600">What's it for? (optional)</label>
+              <input id="lname" type="text" placeholder="e.g. Wedding, new laptop, renovation" value="{{newName}}" onInput="{{onNewName}}" onChange="{{onNewName}}" style="min-height: 44px; border-radius: 10px; border: 1px solid #EBC3D6; padding: 0 12px; font: inherit; font-size: 14px; color: #2A0F1D; background: #FFFFFF">
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 6px">
+              <label for="llender" style="font-size: 13px; font-weight: 600">Bank or lender (optional)</label>
+              <input id="llender" type="text" placeholder="e.g. Maybank, CIMB, Sabah Credit, Shopee" value="{{newLender}}" onInput="{{onNewLender}}" onChange="{{onNewLender}}" style="min-height: 44px; border-radius: 10px; border: 1px solid #EBC3D6; padding: 0 12px; font: inherit; font-size: 14px; color: #2A0F1D; background: #FFFFFF">
+            </div>
+            <span style="font-size: 12px; color: #6B4A5A">Saving {{amountF}} at {{monthlyF}} a month over {{termF}}.</span>
+            <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+              <button type="button" onClick="{{cancelAdd}}" style="min-height: 48px; border-radius: 12px; border: 1px solid #EBC3D6; background: #FFFFFF; color: #2A0F1D; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer">Cancel</button>
+              <button type="button" onClick="{{addLoan}}" style="min-height: 48px; border-radius: 12px; border: none; background: #E0177A; color: #FFFFFF; font: inherit; font-size: 14px; font-weight: 800; cursor: pointer">Save loan</button>
+            </div>
+          </section>
+        </sc-if>
+      </div>
+    </sc-if>
+
+    <!-- LOANS -->
+    <sc-if value="{{isLoans}}" hint-placeholder-val="{{ false }}">
+      <div style="display: flex; flex-direction: column; gap: 14px">
+        <div style="display: flex; flex-direction: column; gap: 2px">
+          <span style="font-size: 22px; font-weight: 800; letter-spacing: -0.4px">My loans</span>
+          <span style="font-size: 13px; color: #6B4A5A">Every loan in one place, so nothing slips.</span>
+        </div>
+        <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+          <div style="background: #E0177A; color: #FFFFFF; border-radius: 14px; padding: 12px 14px; display: flex; flex-direction: column; gap: 2px">
+            <span style="font-size: 11px; color: #FFFFFF">Pay each month</span>
+            <span style="font-size: 20px; font-weight: 800">{{homeMonthly}}</span>
+          </div>
+          <div style="background: #FFFFFF; border: 1px solid #F8D7E6; border-radius: 14px; padding: 12px 14px; display: flex; flex-direction: column; gap: 2px">
+            <span style="font-size: 11px; color: #6B4A5A">Total still owed</span>
+            <span style="font-size: 20px; font-weight: 800">{{homeOwed}}</span>
+          </div>
+        </div>
+        <sc-for list="{{loanItems}}" as="l" hint-placeholder-count="2">
+          <section style="background: #FFFFFF; border: 1px solid #F8D7E6; border-radius: 16px; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 10px">
+              <div style="display: flex; flex-direction: column; gap: 2px">
+                <span style="font-size: 15px; font-weight: 700">{{l.name}}</span>
+                <span style="font-size: 12px; color: #6B4A5A">{{l.typeLabel}} · {{l.lender}} · due on the {{l.due}}</span>
+              </div>
+              <span style="font-size: 16px; font-weight: 800; white-space: nowrap">{{l.monthlyF}}</span>
+            </div>
+            <div style="display: flex; gap: 8px; flex-wrap: wrap">
+              <span style="font-size: 12px; background: #FFF0F6; border-radius: 999px; padding: 5px 10px">Owed {{l.balanceF}}</span>
+              <span style="font-size: 12px; background: #FFF0F6; border-radius: 999px; padding: 5px 10px">Rate {{l.rateF}} p.a.</span>
+              <span style="font-size: 12px; background: #FFF0F6; border-radius: 999px; padding: 5px 10px">{{l.share}}% of pay</span>
+            </div>
+            <button type="button" onClick="{{l.remove}}" style="align-self: flex-start; min-height: 44px; padding: 0 4px; border: none; background: none; color: #8A2A1F; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; text-decoration: underline">Mark as fully paid</button>
+          </section>
+        </sc-for>
+        <sc-if value="{{noLoans}}" hint-placeholder-val="{{ false }}">
+          <div style="background: #E3F4EC; border-radius: 16px; padding: 16px; font-size: 14px; font-weight: 600; color: #0B5A3B">No loans yet. Check a loan in the Check tab, then tap "I took this loan" to add it here.</div>
+        </sc-if>
+        <div style="background: #FFFFFF; border: 1px dashed #D9A8BF; border-radius: 16px; padding: 14px 16px; font-size: 13px; color: #6B4A5A; line-height: 1.5">Also add credit cards and buy-now-pay-later plans. Small instalments add up. (Bank linking would come in a later version.)</div>
+      </div>
+    </sc-if>
+
+    <!-- PLAN -->
+    <sc-if value="{{isPlan}}" hint-placeholder-val="{{ false }}">
+      <div style="display: flex; flex-direction: column; gap: 14px">
+        <div style="display: flex; flex-direction: column; gap: 2px">
+          <span style="font-size: 22px; font-weight: 800; letter-spacing: -0.4px">Payoff Planner</span>
+          <span style="font-size: 13px; color: #6B4A5A; line-height: 1.45">Pay a little extra each month and watch the finish line move closer.</span>
+        </div>
+        <section style="background: #FFFFFF; border: 1px solid #F8D7E6; border-radius: 18px; padding: 16px; display: flex; flex-direction: column; gap: 14px">
+          <div style="display: flex; flex-direction: column; gap: 8px">
+            <span style="font-size: 13px; font-weight: 600">Extra payment each month</span>
+            <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px">
+              <sc-for list="{{extraOpts}}" as="e" hint-placeholder-count="4">
+                <button type="button" onClick="{{e.pick}}" aria-pressed="{{e.pressed}}" style="min-height: 44px; border-radius: 10px; border: 1px solid {{e.border}}; background: {{e.bg}}; color: {{e.fg}}; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer">{{e.label}}</button>
+              </sc-for>
+            </div>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 8px">
+            <span style="font-size: 13px; font-weight: 600">Which loan to attack first?</span>
+            <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px">
+              <sc-for list="{{stratOpts}}" as="s" hint-placeholder-count="2">
+                <button type="button" onClick="{{s.pick}}" aria-pressed="{{s.pressed}}" style="min-height: 56px; border-radius: 10px; border: 1px solid {{s.border}}; background: {{s.bg}}; color: {{s.fg}}; font: inherit; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 6px">
+                  <span style="font-size: 13px; font-weight: 700">{{s.label}}</span>
+                  <span style="font-size: 11px">{{s.sub}}</span>
+                </button>
+              </sc-for>
+            </div>
+          </div>
+        </section>
+        <section style="background: #E0177A; color: #FFFFFF; border-radius: 18px; padding: 18px; display: flex; flex-direction: column; gap: 6px">
+          <span style="font-size: 13px; color: #FFFFFF">{{planHead}}</span>
+          <span style="font-size: 32px; font-weight: 800; letter-spacing: -0.8px">{{planDate}}</span>
+          <span style="font-size: 13px; line-height: 1.5; color: #FFFFFF">{{planLine}}</span>
+          <sc-if value="{{showSaving}}" hint-placeholder-val="{{ true }}">
+            <span style="margin-top: 6px; background: #FFFFFF; color: #B3125F; border-radius: 10px; padding: 10px 12px; font-size: 13px; font-weight: 600; line-height: 1.45">Paying {{extraF}} extra saves you {{saveInterest}} and {{saveMonths}} months compared with no extra.</span>
+          </sc-if>
+        </section>
+        <section style="background: #FFFFFF; border: 1px solid #F8D7E6; border-radius: 18px; padding: 16px; display: flex; flex-direction: column; gap: 10px">
+          <span style="font-size: 13px; font-weight: 700; color: #6B4A5A">Payoff order</span>
+          <sc-for list="{{orderItems}}" as="o" hint-placeholder-count="2">
+            <div style="display: flex; align-items: center; gap: 12px">
+              <span style="width: 28px; height: 28px; border-radius: 999px; background: #FFE0EE; color: #B3125F; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 800; flex-shrink: 0">{{o.n}}</span>
+              <span style="flex: 1; font-size: 14px; font-weight: 600">{{o.name}}</span>
+              <span style="font-size: 13px; color: #6B4A5A">{{o.when}}</span>
+            </div>
+          </sc-for>
+        </section>
+      </div>
+    </sc-if>
+
+    <!-- LEARN & HELP -->
+    <sc-if value="{{isLearn}}" hint-placeholder-val="{{ false }}">
+      <div style="display: flex; flex-direction: column; gap: 14px">
+        <div style="display: flex; flex-direction: column; gap: 2px">
+          <span style="font-size: 22px; font-weight: 800; letter-spacing: -0.4px">Learn &amp; get help</span>
+          <span style="font-size: 13px; color: #6B4A5A">60-second lessons, plus help before things get hard.</span>
+        </div>
+        <section style="background: #2A0F1D; color: #FFFFFF; border-radius: 18px; padding: 16px; display: flex; flex-direction: column; gap: 8px">
+          <span style="font-size: 15px; font-weight: 700">Struggling to pay? Talk to AKPK, for free.</span>
+          <span style="font-size: 13px; line-height: 1.5; color: #F3D9E6">AKPK is the government's credit counselling agency, set up by Bank Negara Malaysia. It can help you build a budget or arrange a repayment plan with your banks.</span>
+          <a href="https://www.akpk.org.my" target="_blank" rel="noopener" style="align-self: flex-start; min-height: 44px; display: inline-flex; align-items: center; padding: 0 16px; border-radius: 12px; background: #FFFFFF; color: #2A0F1D; font-size: 13px; font-weight: 700; text-decoration: none">Visit AKPK</a>
+        </section>
+        <section style="background: #FFFFFF; border: 1px solid #F8D7E6; border-radius: 18px; padding: 6px 16px; display: flex; flex-direction: column">
+          <sc-for list="{{toggles}}" as="t" hint-placeholder-count="2">
+            <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 0">
+              <span style="font-size: 13px; line-height: 1.4">{{t.label}}</span>
+              <button type="button" onClick="{{t.flip}}" aria-pressed="{{t.on}}" aria-label="{{t.label}}" style="width: 52px; min-height: 32px; border-radius: 999px; border: none; background: {{t.track}}; cursor: pointer; display: flex; align-items: center; justify-content: {{t.align}}; padding: 3px; flex-shrink: 0">
+                <span style="width: 26px; height: 26px; border-radius: 999px; background: #FFFFFF; display: block"></span>
+              </button>
+            </div>
+          </sc-for>
+        </section>
+        <span style="font-size: 13px; font-weight: 700; color: #6B4A5A">60-second lessons</span>
+        <sc-for list="{{lessons}}" as="les" hint-placeholder-count="5">
+          <section style="background: #FFFFFF; border: 1px solid #F8D7E6; border-radius: 14px; display: flex; flex-direction: column">
+            <button type="button" onClick="{{les.toggle}}" aria-expanded="{{les.open}}" style="min-height: 52px; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 0 16px; border: none; background: none; font: inherit; font-size: 14px; font-weight: 700; color: #2A0F1D; cursor: pointer; text-align: left">
+              <span>{{les.title}}</span>
+              <span style="font-size: 18px; color: #E0177A" aria-hidden="true">{{les.sign}}</span>
+            </button>
+            <sc-if value="{{les.open}}" hint-placeholder-val="{{ false }}">
+              <span style="padding: 0 16px 14px 16px; font-size: 13px; line-height: 1.55; color: #4A2A3A">{{les.body}}</span>
+            </sc-if>
+          </section>
+        </sc-for>
+      </div>
+    </sc-if>
+
+    <span style="font-size: 11px; color: #7A5A6A; text-align: center; line-height: 1.4; padding-top: 4px">Prototype for a university project. Figures are estimates, not financial advice.</span>
+  
+    <sc-if value="{{isLearn}}">
+      <section style="background: #FFFFFF; border: 1px solid #F8D7E6; border-radius: 18px; padding: 16px; display: flex; flex-direction: column; gap: 10px">
+        <span style="font-size: 15px; font-weight: 700">Start over</span>
+        <span style="font-size: 13px; line-height: 1.5; color: #6B4A5A">Loanly keeps your name, pay and loans on this phone only. Starting over clears them and opens the Welcome page.</span>
+        <sc-if value="{{noConfirm}}">
+          <button type="button" onClick="{{askReset}}" style="min-height: 48px; border-radius: 14px; border: 1px solid #EBC3D6; background: #FFFFFF; color: #B3125F; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer">Clear my data</button>
+        </sc-if>
+        <sc-if value="{{confirmReset}}">
+          <span style="font-size: 13px; font-weight: 700; color: #B3125F">This deletes everything you saved. Are you sure?</span>
+          <div style="display: flex; gap: 10px">
+            <button type="button" onClick="{{doReset}}" style="flex: 1; min-height: 48px; border-radius: 14px; border: none; background: #E0177A; color: #FFFFFF; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer">Yes, clear it</button>
+            <button type="button" onClick="{{cancelReset}}" style="flex: 1; min-height: 48px; border-radius: 14px; border: 1px solid #EBC3D6; background: #FFFFFF; color: #2A0F1D; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer">Cancel</button>
+          </div>
+        </sc-if>
+      </section>
+    </sc-if>
+  </main>
+
+  <sc-if value="{{chrome}}" hint-placeholder-val="{{ true }}">
+  <nav aria-label="Main" style="display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); background: #FFFFFF; border-top: 1px solid #F8D7E6; padding: 6px 4px 14px 4px">
+    <button type="button" onClick="{{goHome}}" style="min-height: 56px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; border: none; background: none; font: inherit; font-size: 11px; font-weight: {{tab.home.w}}; color: {{tab.home.c}}; cursor: pointer">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"></path><path d="M5 10v10h14V10"></path></svg>
+      <span>Home</span>
+    </button>
+    <button type="button" onClick="{{goCheck}}" style="min-height: 56px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; border: none; background: none; font: inherit; font-size: 11px; font-weight: {{tab.check.w}}; color: {{tab.check.c}}; cursor: pointer">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6"></circle><path d="M20 20l-4.5-4.5"></path></svg>
+      <span>Check</span>
+    </button>
+    <button type="button" onClick="{{goDsr}}" style="min-height: 56px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; border: none; background: none; font: inherit; font-size: 11px; font-weight: {{tab.dsr.w}}; color: {{tab.dsr.c}}; cursor: pointer">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 16a8 8 0 0 1 16 0"></path><path d="M12 16l4-5"></path></svg>
+      <span>DSR</span>
+    </button>
+    <button type="button" onClick="{{goLoans}}" style="min-height: 56px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; border: none; background: none; font: inherit; font-size: 11px; font-weight: {{tab.loans.w}}; color: {{tab.loans.c}}; cursor: pointer">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"></rect><path d="M3 10h18"></path></svg>
+      <span>Loans</span>
+    </button>
+    <button type="button" onClick="{{goPlan}}" style="min-height: 56px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; border: none; background: none; font: inherit; font-size: 11px; font-weight: {{tab.plan.w}}; color: {{tab.plan.c}}; cursor: pointer">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"></path><path d="M14 7h7v7"></path></svg>
+      <span>Plan</span>
+    </button>
+    <button type="button" onClick="{{goLearn}}" style="min-height: 56px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; border: none; background: none; font: inherit; font-size: 11px; font-weight: {{tab.learn.w}}; color: {{tab.learn.c}}; cursor: pointer">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h11a3 3 0 0 1 3 3v12H7a3 3 0 0 1-3-3z"></path><path d="M18 8h2v12"></path></svg>
+      <span>Learn</span>
+    </button>
+  </nav>
+  </sc-if>
+</div>
+</template>
+<script>(function(global,factory){typeof exports==="object"&&typeof module!=="undefined"?module.exports=factory():typeof define==="function"&&define.amd?define(factory):(global=global||self,global.morphdom=factory())})(this,function(){"use strict";var DOCUMENT_FRAGMENT_NODE=11;function morphAttrs(fromNode,toNode){var toNodeAttrs=toNode.attributes;var attr;var attrName;var attrNamespaceURI;var attrValue;var fromValue;if(toNode.nodeType===DOCUMENT_FRAGMENT_NODE||fromNode.nodeType===DOCUMENT_FRAGMENT_NODE){return}for(var i=toNodeAttrs.length-1;i>=0;i--){attr=toNodeAttrs[i];attrName=attr.name;attrNamespaceURI=attr.namespaceURI;attrValue=attr.value;if(attrNamespaceURI){attrName=attr.localName||attrName;fromValue=fromNode.getAttributeNS(attrNamespaceURI,attrName);if(fromValue!==attrValue){if(attr.prefix==="xmlns"){attrName=attr.name}fromNode.setAttributeNS(attrNamespaceURI,attrName,attrValue)}}else{fromValue=fromNode.getAttribute(attrName);if(fromValue!==attrValue){fromNode.setAttribute(attrName,attrValue)}}}var fromNodeAttrs=fromNode.attributes;for(var d=fromNodeAttrs.length-1;d>=0;d--){attr=fromNodeAttrs[d];attrName=attr.name;attrNamespaceURI=attr.namespaceURI;if(attrNamespaceURI){attrName=attr.localName||attrName;if(!toNode.hasAttributeNS(attrNamespaceURI,attrName)){fromNode.removeAttributeNS(attrNamespaceURI,attrName)}}else{if(!toNode.hasAttribute(attrName)){fromNode.removeAttribute(attrName)}}}}var range;var NS_XHTML="http://www.w3.org/1999/xhtml";var doc=typeof document==="undefined"?undefined:document;var HAS_TEMPLATE_SUPPORT=!!doc&&"content"in doc.createElement("template");var HAS_RANGE_SUPPORT=!!doc&&doc.createRange&&"createContextualFragment"in doc.createRange();function createFragmentFromTemplate(str){var template=doc.createElement("template");template.innerHTML=str;return template.content.childNodes[0]}function createFragmentFromRange(str){if(!range){range=doc.createRange();range.selectNode(doc.body)}var fragment=range.createContextualFragment(str);return fragment.childNodes[0]}function createFragmentFromWrap(str){var fragment=doc.createElement("body");fragment.innerHTML=str;return fragment.childNodes[0]}function toElement(str){str=str.trim();if(HAS_TEMPLATE_SUPPORT){return createFragmentFromTemplate(str)}else if(HAS_RANGE_SUPPORT){return createFragmentFromRange(str)}return createFragmentFromWrap(str)}function compareNodeNames(fromEl,toEl){var fromNodeName=fromEl.nodeName;var toNodeName=toEl.nodeName;var fromCodeStart,toCodeStart;if(fromNodeName===toNodeName){return true}fromCodeStart=fromNodeName.charCodeAt(0);toCodeStart=toNodeName.charCodeAt(0);if(fromCodeStart<=90&&toCodeStart>=97){return fromNodeName===toNodeName.toUpperCase()}else if(toCodeStart<=90&&fromCodeStart>=97){return toNodeName===fromNodeName.toUpperCase()}else{return false}}function createElementNS(name,namespaceURI){return!namespaceURI||namespaceURI===NS_XHTML?doc.createElement(name):doc.createElementNS(namespaceURI,name)}function moveChildren(fromEl,toEl){var curChild=fromEl.firstChild;while(curChild){var nextChild=curChild.nextSibling;toEl.appendChild(curChild);curChild=nextChild}return toEl}function syncBooleanAttrProp(fromEl,toEl,name){if(fromEl[name]!==toEl[name]){fromEl[name]=toEl[name];if(fromEl[name]){fromEl.setAttribute(name,"")}else{fromEl.removeAttribute(name)}}}var specialElHandlers={OPTION:function(fromEl,toEl){var parentNode=fromEl.parentNode;if(parentNode){var parentName=parentNode.nodeName.toUpperCase();if(parentName==="OPTGROUP"){parentNode=parentNode.parentNode;parentName=parentNode&&parentNode.nodeName.toUpperCase()}if(parentName==="SELECT"&&!parentNode.hasAttribute("multiple")){if(fromEl.hasAttribute("selected")&&!toEl.selected){fromEl.setAttribute("selected","selected");fromEl.removeAttribute("selected")}parentNode.selectedIndex=-1}}syncBooleanAttrProp(fromEl,toEl,"selected")},INPUT:function(fromEl,toEl){syncBooleanAttrProp(fromEl,toEl,"checked");syncBooleanAttrProp(fromEl,toEl,"disabled");if(fromEl.value!==toEl.value){fromEl.value=toEl.value}if(!toEl.hasAttribute("value")){fromEl.removeAttribute("value")}},TEXTAREA:function(fromEl,toEl){var newValue=toEl.value;if(fromEl.value!==newValue){fromEl.value=newValue}var firstChild=fromEl.firstChild;if(firstChild){var oldValue=firstChild.nodeValue;if(oldValue==newValue||!newValue&&oldValue==fromEl.placeholder){return}firstChild.nodeValue=newValue}},SELECT:function(fromEl,toEl){if(!toEl.hasAttribute("multiple")){var selectedIndex=-1;var i=0;var curChild=fromEl.firstChild;var optgroup;var nodeName;while(curChild){nodeName=curChild.nodeName&&curChild.nodeName.toUpperCase();if(nodeName==="OPTGROUP"){optgroup=curChild;curChild=optgroup.firstChild}else{if(nodeName==="OPTION"){if(curChild.hasAttribute("selected")){selectedIndex=i;break}i++}curChild=curChild.nextSibling;if(!curChild&&optgroup){curChild=optgroup.nextSibling;optgroup=null}}}fromEl.selectedIndex=selectedIndex}}};var ELEMENT_NODE=1;var DOCUMENT_FRAGMENT_NODE$1=11;var TEXT_NODE=3;var COMMENT_NODE=8;function noop(){}function defaultGetNodeKey(node){if(node){return node.getAttribute&&node.getAttribute("id")||node.id}}function morphdomFactory(morphAttrs){return function morphdom(fromNode,toNode,options){if(!options){options={}}if(typeof toNode==="string"){if(fromNode.nodeName==="#document"||fromNode.nodeName==="HTML"||fromNode.nodeName==="BODY"){var toNodeHtml=toNode;toNode=doc.createElement("html");toNode.innerHTML=toNodeHtml}else{toNode=toElement(toNode)}}else if(toNode.nodeType===DOCUMENT_FRAGMENT_NODE$1){toNode=toNode.firstElementChild}var getNodeKey=options.getNodeKey||defaultGetNodeKey;var onBeforeNodeAdded=options.onBeforeNodeAdded||noop;var onNodeAdded=options.onNodeAdded||noop;var onBeforeElUpdated=options.onBeforeElUpdated||noop;var onElUpdated=options.onElUpdated||noop;var onBeforeNodeDiscarded=options.onBeforeNodeDiscarded||noop;var onNodeDiscarded=options.onNodeDiscarded||noop;var onBeforeElChildrenUpdated=options.onBeforeElChildrenUpdated||noop;var skipFromChildren=options.skipFromChildren||noop;var addChild=options.addChild||function(parent,child){return parent.appendChild(child)};var childrenOnly=options.childrenOnly===true;var fromNodesLookup=Object.create(null);var keyedRemovalList=[];function addKeyedRemoval(key){keyedRemovalList.push(key)}function walkDiscardedChildNodes(node,skipKeyedNodes){if(node.nodeType===ELEMENT_NODE){var curChild=node.firstChild;while(curChild){var key=undefined;if(skipKeyedNodes&&(key=getNodeKey(curChild))){addKeyedRemoval(key)}else{onNodeDiscarded(curChild);if(curChild.firstChild){walkDiscardedChildNodes(curChild,skipKeyedNodes)}}curChild=curChild.nextSibling}}}function removeNode(node,parentNode,skipKeyedNodes){if(onBeforeNodeDiscarded(node)===false){return}if(parentNode){parentNode.removeChild(node)}onNodeDiscarded(node);walkDiscardedChildNodes(node,skipKeyedNodes)}function indexTree(node){if(node.nodeType===ELEMENT_NODE||node.nodeType===DOCUMENT_FRAGMENT_NODE$1){var curChild=node.firstChild;while(curChild){var key=getNodeKey(curChild);if(key){fromNodesLookup[key]=curChild}indexTree(curChild);curChild=curChild.nextSibling}}}indexTree(fromNode);function handleNodeAdded(el){onNodeAdded(el);var curChild=el.firstChild;while(curChild){var nextSibling=curChild.nextSibling;var key=getNodeKey(curChild);if(key){var unmatchedFromEl=fromNodesLookup[key];if(unmatchedFromEl&&compareNodeNames(curChild,unmatchedFromEl)){curChild.parentNode.replaceChild(unmatchedFromEl,curChild);morphEl(unmatchedFromEl,curChild)}else{handleNodeAdded(curChild)}}else{handleNodeAdded(curChild)}curChild=nextSibling}}function cleanupFromEl(fromEl,curFromNodeChild,curFromNodeKey){while(curFromNodeChild){var fromNextSibling=curFromNodeChild.nextSibling;if(curFromNodeKey=getNodeKey(curFromNodeChild)){addKeyedRemoval(curFromNodeKey)}else{removeNode(curFromNodeChild,fromEl,true)}curFromNodeChild=fromNextSibling}}function morphEl(fromEl,toEl,childrenOnly){var toElKey=getNodeKey(toEl);if(toElKey){delete fromNodesLookup[toElKey]}if(!childrenOnly){var beforeUpdateResult=onBeforeElUpdated(fromEl,toEl);if(beforeUpdateResult===false){return}else if(beforeUpdateResult instanceof HTMLElement){fromEl=beforeUpdateResult;indexTree(fromEl)}morphAttrs(fromEl,toEl);onElUpdated(fromEl);if(onBeforeElChildrenUpdated(fromEl,toEl)===false){return}}if(fromEl.nodeName!=="TEXTAREA"){morphChildren(fromEl,toEl)}else{specialElHandlers.TEXTAREA(fromEl,toEl)}}function morphChildren(fromEl,toEl){var skipFrom=skipFromChildren(fromEl,toEl);var curToNodeChild=toEl.firstChild;var curFromNodeChild=fromEl.firstChild;var curToNodeKey;var curFromNodeKey;var fromNextSibling;var toNextSibling;var matchingFromEl;outer:while(curToNodeChild){toNextSibling=curToNodeChild.nextSibling;curToNodeKey=getNodeKey(curToNodeChild);while(!skipFrom&&curFromNodeChild){fromNextSibling=curFromNodeChild.nextSibling;if(curToNodeChild.isSameNode&&curToNodeChild.isSameNode(curFromNodeChild)){curToNodeChild=toNextSibling;curFromNodeChild=fromNextSibling;continue outer}curFromNodeKey=getNodeKey(curFromNodeChild);var curFromNodeType=curFromNodeChild.nodeType;var isCompatible=undefined;if(curFromNodeType===curToNodeChild.nodeType){if(curFromNodeType===ELEMENT_NODE){if(curToNodeKey){if(curToNodeKey!==curFromNodeKey){if(matchingFromEl=fromNodesLookup[curToNodeKey]){if(fromNextSibling===matchingFromEl){isCompatible=false}else{fromEl.insertBefore(matchingFromEl,curFromNodeChild);if(curFromNodeKey){addKeyedRemoval(curFromNodeKey)}else{removeNode(curFromNodeChild,fromEl,true)}curFromNodeChild=matchingFromEl;curFromNodeKey=getNodeKey(curFromNodeChild)}}else{isCompatible=false}}}else if(curFromNodeKey){isCompatible=false}isCompatible=isCompatible!==false&&compareNodeNames(curFromNodeChild,curToNodeChild);if(isCompatible){morphEl(curFromNodeChild,curToNodeChild)}}else if(curFromNodeType===TEXT_NODE||curFromNodeType==COMMENT_NODE){isCompatible=true;if(curFromNodeChild.nodeValue!==curToNodeChild.nodeValue){curFromNodeChild.nodeValue=curToNodeChild.nodeValue}}}if(isCompatible){curToNodeChild=toNextSibling;curFromNodeChild=fromNextSibling;continue outer}if(curFromNodeKey){addKeyedRemoval(curFromNodeKey)}else{removeNode(curFromNodeChild,fromEl,true)}curFromNodeChild=fromNextSibling}if(curToNodeKey&&(matchingFromEl=fromNodesLookup[curToNodeKey])&&compareNodeNames(matchingFromEl,curToNodeChild)){if(!skipFrom){addChild(fromEl,matchingFromEl)}morphEl(matchingFromEl,curToNodeChild)}else{var onBeforeNodeAddedResult=onBeforeNodeAdded(curToNodeChild);if(onBeforeNodeAddedResult!==false){if(onBeforeNodeAddedResult){curToNodeChild=onBeforeNodeAddedResult}if(curToNodeChild.actualize){curToNodeChild=curToNodeChild.actualize(fromEl.ownerDocument||doc)}addChild(fromEl,curToNodeChild);handleNodeAdded(curToNodeChild)}}curToNodeChild=toNextSibling;curFromNodeChild=fromNextSibling}cleanupFromEl(fromEl,curFromNodeChild,curFromNodeKey);var specialElHandler=specialElHandlers[fromEl.nodeName];if(specialElHandler){specialElHandler(fromEl,toEl)}}var morphedNode=fromNode;var morphedNodeType=morphedNode.nodeType;var toNodeType=toNode.nodeType;if(!childrenOnly){if(morphedNodeType===ELEMENT_NODE){if(toNodeType===ELEMENT_NODE){if(!compareNodeNames(fromNode,toNode)){onNodeDiscarded(fromNode);morphedNode=moveChildren(fromNode,createElementNS(toNode.nodeName,toNode.namespaceURI))}}else{morphedNode=toNode}}else if(morphedNodeType===TEXT_NODE||morphedNodeType===COMMENT_NODE){if(toNodeType===morphedNodeType){if(morphedNode.nodeValue!==toNode.nodeValue){morphedNode.nodeValue=toNode.nodeValue}return morphedNode}else{morphedNode=toNode}}}if(morphedNode===toNode){onNodeDiscarded(fromNode)}else{if(toNode.isSameNode&&toNode.isSameNode(morphedNode)){return}morphEl(morphedNode,toNode,childrenOnly);if(keyedRemovalList){for(var i=0,len=keyedRemovalList.length;i<len;i++){var elToRemove=fromNodesLookup[keyedRemovalList[i]];if(elToRemove){removeNode(elToRemove,elToRemove.parentNode,false)}}}}if(!childrenOnly&&morphedNode!==fromNode&&fromNode.parentNode){if(morphedNode.actualize){morphedNode=morphedNode.actualize(fromNode.ownerDocument||doc)}fromNode.parentNode.replaceChild(morphedNode,fromNode)}return morphedNode}}var morphdom=morphdomFactory(morphAttrs);return morphdom});</script>
+<script>/* Loanly runtime: renders the Loanly template with the app's logic, saves data on this phone. */
+(function () {
+  var STORE = 'loanly-v1';
+  var SKIP = { toast: 1, adding: 1, confirmReset: 1 };
+
+  function load() {
+    try { var s = localStorage.getItem(STORE); return s ? JSON.parse(s) : null; } catch (e) { return null; }
+  }
+  function save(state) {
+    try {
+      var out = {};
+      for (var k in state) if (!SKIP[k] && typeof state[k] !== 'function') out[k] = state[k];
+      localStorage.setItem(STORE, JSON.stringify(out));
+    } catch (e) {}
+  }
+
+  var app, rootEl, tpl, handlers = [], scheduled = false;
+
+  window.DCLogic = function DCLogic(props) { this.props = props || {}; this.state = {}; };
+  window.DCLogic.prototype.setState = function (patch) {
+    var prevScreen = this.state.screen;
+    Object.assign(this.state, patch || {});
+    save(this.state);
+    schedule(prevScreen !== this.state.screen);
+  };
+
+  function get(path, scope, vals) {
+    var parts = path.trim().split('.');
+    var cur = Object.prototype.hasOwnProperty.call(scope, parts[0]) ? scope[parts[0]] : vals[parts[0]];
+    for (var i = 1; i < parts.length && cur != null; i++) cur = cur[parts[i]];
+    return cur;
+  }
+  var ONE = /^\s*\{\{\s*([^}]+?)\s*\}\}\s*$/;
+  function interp(str, scope, vals) {
+    return str.replace(/\{\{\s*([^}]+?)\s*\}\}/g, function (_, p) {
+      var v = get(p, scope, vals);
+      return v == null || v === false ? '' : String(v);
+    });
+  }
+
+  function build(node, scope, vals, out) {
+    if (node.nodeType === 3) {
+      out.appendChild(document.createTextNode(node.nodeValue.indexOf('{{') >= 0 ? interp(node.nodeValue, scope, vals) : node.nodeValue));
+      return;
+    }
+    if (node.nodeType !== 1) return;
+    var tag = node.localName;
+    if (tag === 'sc-if') {
+      var m = ONE.exec(node.getAttribute('value') || '');
+      if (m && get(m[1], scope, vals)) for (var c = node.firstChild; c; c = c.nextSibling) build(c, scope, vals, out);
+      return;
+    }
+    if (tag === 'sc-for') {
+      var lm = ONE.exec(node.getAttribute('list') || '');
+      var list = lm ? get(lm[1], scope, vals) : null;
+      var as = node.getAttribute('as') || 'item';
+      (list || []).forEach(function (item) {
+        var s2 = Object.assign({}, scope); s2[as] = item;
+        for (var c = node.firstChild; c; c = c.nextSibling) build(c, s2, vals, out);
+      });
+      return;
+    }
+    var el = node.cloneNode(false), h = null, valueAttr = null;
+    // value is set last, so a slider's min/max/step are in place before its value
+    if (el.hasAttribute('value')) el.removeAttribute('value');
+    for (var i = 0; i < node.attributes.length; i++) {
+      var a = node.attributes[i], name = a.name;
+      if (name.indexOf('hint-') === 0) { el.removeAttribute(name); continue; }
+      if (name.indexOf('on') === 0) {
+        el.removeAttribute(name);
+        var hm = ONE.exec(a.value);
+        var fn = hm ? get(hm[1], scope, vals) : null;
+        if (typeof fn === 'function') { h = h || {}; h[name.slice(2)] = fn; }
+        continue;
+      }
+      var v = a.value.indexOf('{{') >= 0 ? interp(a.value, scope, vals) : a.value;
+      if (name === 'value') { valueAttr = v; continue; }
+      if (v !== a.value) el.setAttribute(name, v);
+    }
+    if (valueAttr !== null) el.setAttribute('value', valueAttr);
+    if (h) { el.setAttribute('data-h', String(handlers.length)); handlers.push(h); }
+    var target = node.localName === 'template' ? el.content : el;
+    for (var c2 = node.firstChild; c2; c2 = c2.nextSibling) build(c2, scope, vals, target);
+    out.appendChild(el);
+  }
+
+  function render(toTop) {
+    scheduled = false;
+    handlers = [];
+    var vals = app.renderVals();
+    var next = rootEl.cloneNode(false);
+    for (var c = tpl.firstChild; c; c = c.nextSibling) build(c, {}, vals, next);
+    window.morphdom(rootEl, next, {
+      onBeforeElUpdated: function (from, to) {
+        if (from === document.activeElement && from.tagName === 'INPUT' && from.type !== 'range') {
+          to.setAttribute('value', from.value);
+        }
+        return true;
+      },
+      onElUpdated: function (el) {
+        if (el.tagName === 'INPUT' && el.type === 'range' && el.hasAttribute('value')) {
+          var want = el.getAttribute('value');
+          if (el.value !== want) el.value = want;
+        }
+      }
+    });
+    if (toTop) { var main = rootEl.querySelector('main'); if (main) main.scrollTop = 0; }
+  }
+  var pendingTop = false;
+  function schedule(toTop) {
+    pendingTop = pendingTop || toTop;
+    if (scheduled) return;
+    scheduled = true;
+    Promise.resolve().then(function () { var t = pendingTop; pendingTop = false; render(t); });
+  }
+
+  function handlerFor(e, types) {
+    var el = e.target.closest && e.target.closest('[data-h]');
+    while (el && rootEl.contains(el)) {
+      var h = handlers[+el.getAttribute('data-h')];
+      if (h) for (var i = 0; i < types.length; i++) if (h[types[i]]) return h[types[i]];
+      if (types[0] !== 'click') return null;
+      el = el.parentElement && el.parentElement.closest('[data-h]');
+    }
+    return null;
+  }
+
+  window.startLoanly = function (Component) {
+    rootEl = document.getElementById('app');
+    tpl = document.getElementById('loanly-template').content;
+    var saved = load();
+    app = new Component({ startScreen: saved ? 'home' : 'welcome' });
+    if (saved) Object.assign(app.state, saved);
+    app.state.screen = saved ? (saved.screen && saved.screen !== 'welcome' ? 'home' : 'welcome') : 'welcome';
+    app.state.toast = '';
+    rootEl.addEventListener('click', function (e) { var f = handlerFor(e, ['click']); if (f) f(e); });
+    rootEl.addEventListener('input', function (e) { var f = handlerFor(e, ['input', 'change']); if (f) f(e); });
+    rootEl.addEventListener('change', function (e) {
+      var t = e.target; if (t.tagName === 'SELECT' || t.type === 'checkbox' || t.type === 'radio') { var f = handlerFor(e, ['change']); if (f) f(e); }
+    });
+    render(false);
+  };
+  window.resetLoanly = function () { try { localStorage.removeItem(STORE); } catch (e) {} location.reload(); };
+})();
+</script>
+<script>
+
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = {
+      screen: null,
+      pay: 3200,
+      loans: [],
+      ltype: 'personal',
+      lender: 'typical',
+      amount: 15000,
+      rate: 6,
+      term: 60,
+      remind: false,
+      extra: 100,
+      strategy: 'avalanche',
+      openLesson: 0,
+      adding: false, newType: 'personal', newName: '', newLender: '',
+      alerts: true,
+      dueRem: true,
+      toast: '',
+      userName: 'Ain',
+      dsr: { house: 0, car: 0, ptptn: 0, personal: 0, card: 0, bnpl: 0, other: 0 }
+    };
+  }
+
+  money(n) {
+    const v = Math.round(n);
+    return 'RM' + String(v).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  }
+
+  eir(flatPct, years) {
+    const n = years * 12;
+    const m = (1 + (flatPct / 100) * years) / n;
+    let lo = 0.000001, hi = 1;
+    for (let i = 0; i < 100; i++) {
+      const r = (lo + hi) / 2;
+      const pv = m * (1 - Math.pow(1 + r, -n)) / r;
+      if (pv > 1) lo = r; else hi = r;
+    }
+    return lo * 12 * 100;
+  }
+
+  eirPay(P, m, n) {
+    let lo = 0.000001, hi = 1;
+    for (let k = 0; k < 100; k++) {
+      const r = (lo + hi) / 2;
+      const pv = m * (1 - Math.pow(1 + r, -n)) / r;
+      if (pv > P) lo = r; else hi = r;
+    }
+    return lo * 12 * 100;
+  }
+
+  level(pct) {
+    if (pct < 30) return { label: 'Green: comfortable', bg: '#E3F4EC', text: '#0B5A3B', fill: '#12915E', key: 'g' };
+    if (pct <= 40) return { label: 'Amber: getting tight', bg: '#FDF0DC', text: '#7A3A00', fill: '#D97706', key: 'a' };
+    return { label: 'Red: too much debt', bg: '#FDE7E5', text: '#8A2A1F', fill: '#D92D20', key: 'r' };
+  }
+
+  monthLabel(m) {
+    const names = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    const d = new Date(2026, 10 + m, 1);
+    return names[d.getMonth()] + ' ' + d.getFullYear();
+  }
+
+  simulate(loans, extra, strategy) {
+    const ds = loans.map(l => ({ id: l.id, name: l.name, bal: l.balance, r: l.rate / 1200, min: l.monthly, done: 0 }));
+    const budget = ds.reduce((s, d) => s + d.min, 0) + extra;
+    let m = 0, totInt = 0;
+    while (ds.some(d => d.bal > 0.01) && m < 600) {
+      m++;
+      ds.forEach(d => { if (d.bal > 0.01) { const i = d.bal * d.r; d.bal += i; totInt += i; } });
+      let pool = budget;
+      ds.forEach(d => { if (d.bal > 0.01) { const p = Math.min(d.min, d.bal); d.bal -= p; pool -= p; } });
+      const order = ds.filter(d => d.bal > 0.01).sort((a, b) => strategy === 'snowball' ? a.bal - b.bal : b.r - a.r);
+      for (const d of order) { if (pool <= 0) break; const p = Math.min(pool, d.bal); d.bal -= p; pool -= p; }
+      ds.forEach(d => { if (d.bal <= 0.01 && !d.done) { d.done = m; d.bal = 0; } });
+    }
+    return { months: m, interest: totInt, order: ds.slice().sort((a, b) => a.done - b.done) };
+  }
+
+  renderVals() {
+    const s = this.state;
+    const screen = s.screen || this.props.startScreen || 'home';
+    const go = (sc) => () => this.setState({ screen: sc, toast: '' });
+    const pay = Math.max(1, Number(s.pay) || 1);
+
+    // Home
+    const totalMonthly = s.loans.reduce((a, l) => a + l.monthly, 0);
+    const totalOwed = s.loans.reduce((a, l) => a + l.balance, 0);
+    const homeDtiN = totalMonthly / pay * 100;
+    const homeLevel = this.level(homeDtiN);
+    let homeAlertText = '';
+    if (homeLevel.key === 'r') homeAlertText = 'Over 40% of your pay goes to loans. Avoid new borrowing and talk to AKPK about a repayment plan before you miss a payment.';
+    else if (homeLevel.key === 'a') homeAlertText = 'You are close to the danger zone. Hold off on new loans and put any extra cash into the loan with the highest rate.';
+
+    // Check
+    const TYPES = {
+      personal: { label: 'Personal loan', short: 'Personal', method: 'flat', amt: [1000, 100000, 500, 15000], rate: [3, 15, 0.01, 6], terms: [12, 24, 36, 60, 84, 120], term: 60,
+        rateLabel: 'Advertised flat rate (per year)',
+        tip: 'Banks can still advertise personal loans with a flat rate until 31 December 2026. From 1 January 2027, Bank Negara bans flat-rate personal loans, so offers will show the real rate.' },
+      car: { label: 'Car loan', short: 'Car', method: 'reducing', amt: [10000, 200000, 1000, 60000], rate: [2, 8, 0.01, 5.5], terms: [36, 60, 84, 108], term: 108,
+        rateLabel: 'Interest rate (EIR, per year)',
+        tip: 'Since 1 June 2026, new car loans must charge interest only on what you still owe (Hire-Purchase Amendment Act 2026), so the rate quoted is the real rate. Loans signed before then still use the old flat rate. New cars can be financed for up to 9 years.' },
+      house: { label: 'Housing loan', short: 'House', method: 'reducing', amt: [100000, 1000000, 10000, 350000], rate: [3, 6, 0.01, 4], terms: [240, 300, 360, 420], term: 420,
+        rateLabel: 'Interest rate (EIR, per year)',
+        tip: "A home loan rate is Bank Negara's Standardised Base Rate plus the bank's spread. It floats, so your instalment changes when the OPR changes." },
+      ptptn: { label: 'PTPTN / study loan', short: 'PTPTN', method: 'reducing', amt: [5000, 80000, 1000, 25000], rate: [1, 1, 1, 1], fixed: '1% a year (ujrah)', terms: [60, 120, 180, 240], term: 180,
+        rateLabel: 'Charge',
+        tip: 'PTPTN charges a 1% yearly ujrah (management fee), one of the cheapest debts you can have. Pay off higher-rate debts first.' },
+      card: { label: 'Credit card', short: 'Credit card', method: 'reducing', amt: [500, 30000, 100, 5000], rate: [7, 18, 0.01, 18], terms: [12, 24, 36], term: 24,
+        rateLabel: 'Card interest rate (per year)',
+        tip: 'Unpaid card balances cost 15% to 18% a year, depending on how often you paid on time in the last 12 months. New cardholders start at 18%. Pay in full every month and you pay no interest.' },
+      bnpl: { label: 'BNPL (buy now, pay later)', short: 'BNPL', method: 'bnpl', amt: [50, 5000, 50, 1200], terms: [1, 3, 6, 12], term: 12,
+        rateLabel: 'Fee', fixed: 'Set by the provider (see note above)',
+        tip: 'SPayLater: pay next month or over 3 months at 0% on Shopee. 6 and 12-month plans add 1.5% of the order every month. Miss a payment and you pay a RM10 late fee and your account is frozen. Fees can change, so check at checkout. TikTok PayLater, Atome and Grab PayLater have their own fees, so check each one.' },
+      other: { label: 'Other loan', short: 'Other', method: 'reducing', amt: [500, 50000, 500, 5000], rate: [0, 30, 0.5, 10], terms: [12, 24, 36, 60], term: 24,
+        rateLabel: 'Interest rate (EIR, per year)',
+        tip: 'For Sabah Credit (SCC), koperasi, family or other lenders, ask for the effective interest rate and total repayment in writing before you sign. Example: SCC\'s youth and entrepreneur scheme starts from 3% fixed, and its micro credit lends up to RM10,000 interest-free. Fast approval (like SCC\'s YONO app) is not a reason to rush.' }
+    };
+    const NR = 'No rate published in our sources, so the typical rate is used. Ask the bank for your exact EIR.';
+    const LENDERS = {
+      personal: [
+        { id: 'typical', name: 'Typical bank', note: 'Typical personal loan rate (6% flat). Most banks let private-sector workers repay over 1 to 7 years, and 5 years is the most common. Pick a bank to use its own published rate and loan periods, or type your offer.' },
+        { id: 'maybank', name: 'Maybank', terms: [24, 36, 48, 60, 72], defaultTerm: 60, amtMax: 100000,
+          rateFn: (amt) => amt > 50000 ? 6.5 : (amt > 20000 ? 7 : 8),
+          rateText: (amt) => (amt > 50000 ? '6.5' : (amt > 20000 ? '7' : '8')) + '% flat (set by loan amount)',
+          note: 'Official Maybank rates depend on how much you borrow: 8% flat for RM5,000 to RM20,000, 7% for RM20,001 to RM50,000, 6.5% for RM50,001 to RM100,000. 2 to 6 years. Source: Maybank product disclosure sheet.' },
+        { id: 'cimb', name: 'CIMB Cash Plus', method: 'reducing', rate: 4.38, terms: [12, 24, 36, 48, 60], defaultTerm: 60, amtMax: 100000,
+          note: 'From 4.38% a year, up to RM100,000, repaid over up to 5 years. CIMB calculates Cash Plus on an effective (reducing balance) rate, not flat. Needs at least RM2,000 gross a month. Source: CIMB website.' },
+        { id: 'cimbgov', name: 'CIMB (government staff)', rate: 3.5, terms: [24, 36, 60, 84, 120], defaultTerm: 60,
+          note: 'Pembiayaan Peribadi Awam-i: 3.50% to 4.20% flat, for government employees only, up to 10 years. Source: CIMB website.' },
+        { id: 'hongleong', name: 'Hong Leong Bank', terms: [24, 36, 48, 60], defaultTerm: 60,
+          rateFn: (amt, pay) => pay >= 8000 ? 5.5 : 8,
+          rateText: (amt, pay) => (pay >= 8000 ? '5.5' : '8') + '% flat (set by your income)',
+          note: 'Hong Leong 2026 promotion rates depend on income: 8.00% flat if you earn RM2,000 to RM7,999 a month, 5.50% if you earn RM8,000 or more. 2 to 5 years. Source: Hong Leong Bank promotion terms.' },
+        { id: 'alliance', name: 'Alliance Bank', rate: 4.99, terms: [12, 24, 36, 48], defaultTerm: 12, rateByTerm: { 12: 4.99, 24: 5.99, 36: 10.99, 48: 10.99 },
+          note: 'Digital personal loan: 4.99% flat for 1 year, 5.99% for 2 years, 10.99% for 3 to 4 years. Longer costs more! The digital loan runs 1 to 4 years; Alliance personal loans applied for in a branch can go up to 7 years. Source: Alliance Bank website, RinggitPlus.' },
+        { id: 'bankislam', name: 'Bank Islam', method: 'reducing', rate: 4.95, terms: [12, 24, 36],
+          note: 'Personal Financing-i Package: floating SBR + 2.20% = 4.95% (1 to 3 years, with takaful). For government, GLC and selected company staff. Its non-package Personal Financing-i runs 1 to 10 years. Source: Bank Islam website, CompareHero.' },
+        { id: 'publicbank', name: 'Public Bank', rate: 3.99, note: 'From 3.99% flat, needs at least RM1,500 a month. Government staff can get BAE Personal Financing-i over 2 to 10 years. Source: comparison sites (RinggitPlus, CompareHero). Confirm with Public Bank.' },
+        { id: 'mbsb', name: 'MBSB Bank', method: 'reducing', rate: 4.99, terms: [24, 36, 60, 84, 120], defaultTerm: 60, note: 'Private Sector-i: from 4.99% a year (floating), needs at least RM3,000 a month. Source: CompareHero.' },
+        { id: 'gxbank', name: 'GXBank FlexiCredit', method: 'reducing', rate: 6.45, terms: [6, 12, 24, 36, 60], note: 'Advertised from 3.78% a year, which is 6.45% as a real (effective) rate. Credit line: you pay interest only on what you use. Needs at least RM1,500 a month.' },
+        { id: 'bsn', name: 'BSN', rate: 4.99, note: 'MyRinggit-i from 4.99% flat. Source: comparison site.' },
+        { id: 'bankrakyat', name: 'Bank Rakyat', rate: 3.39, terms: [12, 24, 36, 60, 84, 120], defaultTerm: 60, note: 'From 3.39% flat for civil servants paying by salary deduction, over 1 to 10 years. Source: comparison sites (CompareHero).' },
+        { id: 'coopbank', name: 'Co-opbank Pertama', rate: 3.45, note: 'From 3.45% a year. Source: RinggitPlus.' },
+        { id: 'hsbc', name: 'HSBC Amanah', rate: 3.88, note: 'From 3.88% flat, for incomes of RM8,500 a month and above. Source: comparison site.' },
+        { id: 'ambank', name: 'AmBank', rate: 6.0, note: 'Personal Financing-i from 6.0% flat. Source: comparison site.' },
+        { id: 'rhb', name: 'RHB', rate: 6.99, terms: [12, 24, 36, 48, 60, 84], defaultTerm: 60, note: 'Personal Financing-i from 6.99% flat, over 1 to 7 years. Source: comparison sites (RinggitPlus).' },
+        { id: 'aeon', name: 'Aeon Credit', rate: 12, note: 'From 12% flat. Easier approval, but much more expensive. Source: comparison site.' }
+      ],
+      car: [
+        { id: 'typical', name: 'Typical bank', note: 'Since 1 June 2026, new car loans are on reducing balance, so the rate shown is the real rate. Typical is about 4.3% to 7%, depending on the bank and the car.' },
+        { id: 'cimbnat', name: 'CIMB: new national car', rate: 6.75, note: 'CIMB publishes official indicative real rates (EIR): 6.75% for a new national car (e.g. Perodua, Proton). Source: CIMB rate table via rates.my, Nov 2026.' },
+        { id: 'cimbfor', name: 'CIMB: new non-national car', rate: 5.1, note: 'CIMB official indicative EIR: 5.10% for a new non-national car, 5.65% for an unregistered recond. Source: CIMB rate table via rates.my, Nov 2026.' },
+        { id: 'cimbused', name: 'CIMB: used national car', rate: 8.15, terms: [36, 60, 84], defaultTerm: 84, note: 'CIMB official indicative EIR: 8.15% for a used national car, 7.40% for a used foreign car. Used cars cost more to finance. Source: CIMB rate table via rates.my, Nov 2026.' },
+        { id: 'maybank', name: 'Maybank', rate: 4.26, note: 'From 2.30% flat for new cars in 2026, about 4.26% as a real rate. Source: comparison sites. Ask Maybank for your exact EIR.' },
+        { id: 'ambank', name: 'AmBank', rate: 4.26, note: 'From 2.30% flat for new cars in 2026, about 4.26% as a real rate. AmBank now quotes EIR only. Source: comparison sites.' },
+        { id: 'bankislam', name: 'Bank Islam', rate: 4.4, note: 'From 2.35% flat for new national and hybrid cars, about 4.4% as a real rate, up to 9 years. Source: comparison sites.' },
+        { id: 'publicbank', name: 'Public Bank', rate: 4.53, note: 'From 2.45% flat for new cars, about 4.53% as a real rate, up to 9 years. Public Bank does not publish a rate card. Source: comparison sites.' },
+        { id: 'rhb', name: 'RHB', note: NR }, { id: 'hongleong', name: 'Hong Leong Bank', note: NR }
+      ],
+      house: [
+        { id: 'typical', name: 'Typical bank', note: "Home loan rate = Standardised Base Rate (2.75%) plus the bank's spread, so most banks charge about 3.9% to 4.5%." },
+        { id: 'maybank', name: 'Maybank', rate: 3.9, note: 'Official indicative effective rate: 3.90% a year for a standard RM350,000, 30-year loan with no lock-in. Source: Maybank website.' },
+        { id: 'bsn', name: 'BSN', rate: 4.35, note: 'Official indicative effective rate: 4.35% (SBR + 1.35%) for a standard RM350,000, 30-year loan. Source: BSN website.' },
+        { id: 'rhb', name: 'RHB', rate: 4.5, note: 'Official indicative effective rate: 4.50% for a standard RM350,000, 30-year loan with no lock-in. Source: RHB website.' },
+        { id: 'publicbank', name: 'Public Bank', rate: 4.22, note: 'About 4.22% (SBR + 1.47%), one of the lowest spreads among big banks. Source: comparison site, Feb 2026.' },
+        { id: 'hongleong', name: 'Hong Leong Bank', rate: 4.28, note: 'About 4.28% (SBR + 1.53%). Source: comparison site, Feb 2026.' },
+        { id: 'cimb', name: 'CIMB', rate: 4.35, note: 'About 4.35% (SBR + 1.60%). Source: comparison site, Feb 2026.' },
+        { id: 'bankislam', name: 'Bank Islam', rate: 4.3, note: 'About 4.30% profit rate. Source: comparison site, Feb 2026.' },
+        { id: 'hlbhgs', name: 'Hong Leong: first-home guarantee scheme', rate: 2.75, note: 'From 2.75% under the government-guaranteed Housing Guarantee Scheme (SJKP) for eligible first-time buyers. Source: IQI, June 2026.' },
+        { id: 'sabahcredit', name: 'Sabah Credit', note: 'Home loans up to 100% for a first home bought direct from a developer. Rate not published in our sources, so 4% is used.' }
+      ],
+      ptptn: [
+        { id: 'typical', name: 'PTPTN', note: 'PTPTN is a government fund. It charges a 1% yearly ujrah instead of interest.' }
+      ],
+      card: [
+        { id: 'typical', name: 'Typical card', note: 'By Bank Negara rules, most cards charge 15%, 17% or 18% a year on unpaid balances, depending on your last 12 months of payments. New cardholders start at 18%. Type 15 or 17 if that is your tier.' },
+        { id: 'maybank', name: 'Maybank', rate: 18, note: '15%, 17% or 18% a year on standard cards, based on your payment record. Source: RinggitPlus.' },
+        { id: 'cimb', name: 'CIMB', rate: 18, note: '15%, 17% or 18% a year on standard cards, based on your payment record. Source: RinggitPlus.' },
+        { id: 'publicbank', name: 'Public Bank', rate: 18, note: '15%, 17% or 18% a year on standard cards, based on your payment record. Source: RinggitPlus.' },
+        { id: 'hongleong', name: 'Hong Leong Bank', rate: 18, note: '15%, 17% or 18% a year on standard cards, based on your payment record. Source: RinggitPlus.' },
+        { id: 'alliance', name: 'Alliance Bank', rate: 18, note: '15%, 17% or 18% a year on standard cards, based on your payment record. Source: RinggitPlus.' },
+        { id: 'uob', name: 'UOB', rate: 18, note: 'Official: 15%, 17% or 18% a year on purchases, 18% on cash advances. Source: UOB product disclosure sheet.' },
+        { id: 'bankislamcc', name: 'Bank Islam Card-i', rate: 18, note: 'Official: 15% (12 on-time payments in a row), 17% (10 or 11), 18% (9 or fewer). Source: Bank Islam fees and charges, Aug 2026.' },
+        { id: 'rhbcc', name: 'RHB Card-i', rate: 15, note: 'RHB Islamic cards list a 15% a year profit rate. Source: RinggitPlus.' },
+        { id: 'rhbsinar', name: 'RHB Sinar Card-i', rate: 14, note: '14% a year profit rate, no annual fee and no compounding charges. Launched October 2026. Source: RinggitPlus.' },
+        { id: 'bankrakyatcc', name: 'Bank Rakyat Card-i', rate: 13.5, note: '13.5% a year after 9 on-time payments in a row (13% for Bank Rakyat members), up to 18% otherwise. Source: RinggitPlus.' },
+        { id: 'ambanktrue', name: 'AmBank TRUE Card', rate: 7.99, note: '7.99% a year for every cardholder in the first year. Source: RinggitPlus.' },
+        { id: 'maybanknadi', name: 'Maybank Islamic Nadi Card-i', rate: 14, note: '14% a year profit rate. Source: RinggitPlus.' },
+        { id: 'cimblite', name: 'CIMB Lite-i Card', rate: 14, note: '14% a year profit rate. Source: RinggitPlus.' }
+      ],
+      bnpl: [
+        { id: 'typical', name: 'Shopee SPayLater', terms: [1, 3, 6, 12], feeFrom: 6, feeRate: 0.015, note: '0% for 1 or 3 months on Shopee. 1.5% of the order a month on 6 and 12-month plans. RM10 late fee and a frozen account if you miss a payment.' },
+        { id: 'tiktok', name: 'TikTok PayLater', terms: [1, 3, 6, 12], feeUnknown: true, note: 'Up to 12 months, limit up to RM10,000 on TikTok Shop. It does charge fees, but the rates were not confirmed in our sources, so fees are left out here. Check TikTok\'s PayLater FAQ.' },
+        { id: 'atome', name: 'Atome', terms: [3, 6, 9, 12], defaultTerm: 3, feeFrom: 6, feeRate: 0.015, note: 'Pay in 3 at 0%. 6, 9 and 12-month plans charge 1.5% of the order a month, and are not offered at every shop. Miss a payment and you pay late fees and your account is frozen.' },
+        { id: 'grab', name: 'Grab PayLater', terms: [1, 4, 8, 12], defaultTerm: 4, feeFrom: 8, feeRate: 0.015, note: 'Works for Grab rides and GrabFood too. Pay next month (1 mth) or in 4 instalments for free. 8 and 12-month plans charge 1.5% per instalment. Pay late and you are charged a late fee.' }
+      ],
+      other: [
+        { id: 'typical', name: 'Other lender', note: 'Using a typical 10% rate. Ask any lender for the EIR and total repayment in writing.' },
+        { id: 'sabahyels', name: 'Sabah Credit: YELS', rate: 3, terms: [12, 24, 36, 60, 96], note: 'Youth & Entrepreneur Loan Scheme: from 3% fixed, up to 8 years. For ages 21 to 60 with a Sabah business running at least a year.' },
+        { id: 'sabahmicro', name: 'Sabah Credit: micro credit', rate: 0, amtMax: 10000, terms: [12, 24, 36, 48, 60], note: 'Up to RM10,000 interest-free, repaid over up to 60 months.' },
+        { id: 'koperasi', name: 'Koperasi', note: 'Koperasi loans usually have a fixed rate and shorter terms. Using a typical 10%; ask for the EIR.' }
+      ]
+    };
+    const baseCfg = TYPES[s.ltype] || TYPES.personal;
+    const lenderList = LENDERS[s.ltype] || [{ id: 'typical', name: 'Typical', note: '' }];
+    const L = lenderList.find(x => x.id === s.lender) || lenderList[0];
+    const cfg = Object.assign({}, baseCfg, { method: L.method || baseCfg.method, terms: L.terms || baseCfg.terms, amt: [baseCfg.amt[0], L.amtMax || baseCfg.amt[1], baseCfg.amt[2], baseCfg.amt[3]] });
+    if (L.method === 'reducing' && baseCfg.method === 'flat') cfg.rateLabel = 'Interest rate (EIR, per year)';
+    const R = L.rateFn ? L.rateFn(Number(s.amount) || 0, pay) : s.rate;
+    const n = s.term;
+    const feeFrom = L.feeFrom !== undefined ? L.feeFrom : 6;
+    const feeRate = L.feeRate !== undefined ? L.feeRate : 0.015;
+    const termText = (m) => {
+      const mm = m + (m === 1 ? ' month' : ' months');
+      if (m < 12) return mm;
+      const y = Math.floor(m / 12), r = m % 12;
+      return mm + ' (' + y + (y === 1 ? ' year' : ' years') + (r ? ' ' + r + (r === 1 ? ' month' : ' months') : '') + ')';
+    };
+    const rateForTerm = (lo, m) => {
+      if (!lo.rateByTerm) return undefined;
+      const keys = Object.keys(lo.rateByTerm).map(Number).sort((a, b) => a - b);
+      const k = keys.find(x => x >= m);
+      return lo.rateByTerm[k !== undefined ? k : keys[keys.length - 1]];
+    };
+    const calc = (P) => {
+      if (cfg.method === 'flat') { const it = P * R / 100 * (n / 12); return { interest: it, monthly: (P + it) / n }; }
+      if (cfg.method === 'bnpl') { const fee = (!L.feeUnknown && n >= feeFrom) ? P * feeRate * n : 0; return { interest: fee, monthly: (P + fee) / n }; }
+      const i = R / 1200;
+      const m = i === 0 ? P / n : P * i / (1 - Math.pow(1 + i, -n));
+      return { interest: m * n - P, monthly: m };
+    };
+    const c0 = calc(s.amount);
+    const interest = c0.interest;
+    const monthly = c0.monthly;
+    const eirN = cfg.method === 'reducing' ? R : (interest > 0.01 ? this.eirPay(s.amount, monthly, n) : 0);
+    const existing = s.loans.reduce((a, l) => a + l.monthly, 0);
+    const curDtiN = existing / pay * 100;
+    const newDtiN = (existing + monthly) / pay * 100;
+    const checkLevel = this.level(newDtiN);
+    const mMax = 0.30 * pay - existing;
+    const perRinggit = calc(1).monthly;
+    const step = cfg.amt[2];
+    const suggest = mMax > 0 ? Math.floor((mMax / perRinggit) / step) * step : 0;
+    const canSuggest = suggest >= cfg.amt[0] && suggest < s.amount;
+    const suggestText = canSuggest
+      ? 'This loan pushes you past a safe level. Borrowing ' + this.money(suggest) + ' instead keeps you in the green. Or wait a day: offers will still be there tomorrow.'
+      : 'Your current loans already take a big share of your pay. Building a small savings buffer first is safer than a new loan.';
+
+    let advF, realNote;
+    if (cfg.method === 'flat') {
+      advF = R + '% flat';
+      realNote = 'A flat rate charges interest on the full amount for the whole loan, even after you have paid part of it back. That is why the real rate is much higher.';
+    } else if (cfg.method === 'bnpl') {
+      const hasFee = interest > 0.01;
+      advF = L.feeUnknown ? 'Fee not confirmed' : (hasFee ? (feeRate * 100) + '% a month' : '0% fee');
+      realNote = L.feeUnknown ? 'Fees for this provider are not included, so the real cost may be higher than shown.'
+        : (hasFee ? 'A ' + (feeRate * 100) + '% monthly fee sounds small, but it works out to about ' + eirN.toFixed(0) + '% a year.' : 'No fee on this plan, as long as you pay every instalment on time.');
+    } else {
+      advF = s.ltype === 'ptptn' ? '1% ujrah' : (s.ltype === 'card' ? R + '% a year' : R + '% EIR');
+      realNote = 'This loan charges interest only on what you still owe, so the rate you see is already the real rate.';
+    }
+    const costWord = cfg.method === 'bnpl' ? 'fees' : 'interest';
+    const costLine = interest > 0.5
+      ? "You'd repay " + this.money(s.amount + interest) + ' in total. The ' + costWord + ' alone are the same as ' + ((interest / pay) >= 1 ? (interest / pay).toFixed(1) + ' months' : (Math.max(1, Math.round(interest / pay * 30)) === 1 ? 'about 1 day' : 'about ' + Math.round(interest / pay * 30) + ' days')) + ' of your take-home pay.'
+      : "You'd repay " + this.money(s.amount) + ' in total, with nothing extra if you pay on time.';
+
+    const typeOpts = Object.keys(TYPES).map(k => {
+      const on = s.ltype === k; const t = TYPES[k];
+      return { label: t.short, pressed: on ? 'true' : 'false', bg: on ? '#E0177A' : '#FFFFFF', fg: on ? '#FFFFFF' : '#2A0F1D', border: on ? '#E0177A' : '#EBC3D6',
+        pick: () => this.setState({ ltype: k, lender: 'typical', newLender: '', amount: t.amt[3], rate: (t.rate || [0, 0, 0, 0])[3], term: (LENDERS[k] && LENDERS[k][0].terms) ? LENDERS[k][0].terms[LENDERS[k][0].terms.length - 1] : t.term, remind: false, adding: false }) };
+    });
+    const termOpts = cfg.terms.map(m => {
+      const on = s.term === m;
+      const yy = Math.floor(m / 12), rr = m % 12;
+      const label = m + ' mth';
+      const top = m < 12 ? m + ' mth' : yy + ' yr' + (rr ? ' ' + rr + 'm' : '');
+      const sub = m < 12 ? '' : m + ' mth';
+      return { label: label, top: top, sub: sub, pressed: on ? 'true' : 'false', bg: on ? '#E0177A' : '#FFFFFF', fg: on ? '#FFFFFF' : '#2A0F1D', border: on ? '#E0177A' : '#EBC3D6', pick: () => this.setState(Object.assign({ term: m, termYText: null, termMText: null, remind: false }, L.rateByTerm ? { rate: rateForTerm(L, m), rateText: null } : {})) };
+    });
+    const lenderOpts = lenderList.map(o => {
+      const on = L.id === o.id;
+      return { name: o.name, pressed: on ? 'true' : 'false', bg: on ? '#E0177A' : '#FFFFFF', fg: on ? '#FFFFFF' : '#2A0F1D', border: on ? '#E0177A' : '#EBC3D6',
+        pick: () => {
+          const terms = o.terms || baseCfg.terms;
+          const term = terms.includes(this.state.term) ? this.state.term : (o.defaultTerm || (o.terms ? o.terms[o.terms.length - 1] : baseCfg.term));
+          let rate = o.rate !== undefined ? o.rate : (baseCfg.rate ? baseCfg.rate[3] : 0);
+          if (o.rateByTerm) rate = rateForTerm(o, term);
+          const max = o.amtMax || baseCfg.amt[1];
+          this.setState({ lender: o.id, rate: rate, term: term, amount: Math.min(this.state.amount, max), newLender: o.id === 'typical' && s.ltype !== 'ptptn' && s.ltype !== 'bnpl' ? '' : o.name, remind: false });
+        } };
+    });
+
+    const typeLabels = { personal: 'Personal loan', car: 'Car loan', house: 'Housing loan', ptptn: 'PTPTN / study loan', card: 'Credit card', bnpl: 'BNPL', other: 'Other loan' };
+    const addLoan = () => {
+      const tl = typeLabels[s.ltype] || 'Loan';
+      const nm = (s.newName || '').trim();
+      const name = nm ? tl + ': ' + nm : tl;
+      const lender = (s.newLender || '').trim() || 'Lender not set';
+      const loans = s.loans.concat([{ id: 'l' + Date.now(), type: s.ltype, name: name, lender: lender, balance: s.amount, monthly: monthly, rate: Math.round(eirN * 10) / 10, due: '1st' }]);
+      const d = loans.reduce((a, l) => a + l.monthly, 0) / pay * 100;
+      this.setState({ loans: loans, screen: 'loans', adding: false, newName: '', newLender: '', toast: name + ' added. Your meter is now ' + Math.round(d) + '%.' });
+    };
+
+    // Loans
+    const loanItems = s.loans.map(l => ({
+      name: l.name, lender: l.lender, due: l.due, typeLabel: typeLabels[l.type] || 'Loan',
+      monthlyF: this.money(l.monthly) + '/mo',
+      balanceF: this.money(l.balance),
+      rateF: l.rate + '%',
+      share: Math.round(l.monthly / pay * 100),
+      remove: () => this.setState({ loans: this.state.loans.filter(x => x.id !== l.id), toast: l.name + ' marked as paid. Well done!' })
+    }));
+
+    // Plan
+    const sim = this.simulate(s.loans, s.extra, s.strategy);
+    const base = this.simulate(s.loans, 0, s.strategy);
+    const extraOpts = [0, 50, 100, 200].map(e => {
+      const on = s.extra === e;
+      return { label: 'RM' + e, pressed: on ? 'true' : 'false', bg: on ? '#E0177A' : '#FFFFFF', fg: on ? '#FFFFFF' : '#2A0F1D', border: on ? '#E0177A' : '#EBC3D6', pick: () => this.setState({ extra: e }) };
+    });
+    const stratOpts = [
+      { id: 'avalanche', label: 'Highest rate first', sub: 'Saves most interest' },
+      { id: 'snowball', label: 'Smallest debt first', sub: 'Quick wins, more motivation' }
+    ].map(o => {
+      const on = s.strategy === o.id;
+      return { label: o.label, sub: o.sub, pressed: on ? 'true' : 'false', bg: on ? '#E0177A' : '#FFFFFF', fg: on ? '#FFFFFF' : '#2A0F1D', border: on ? '#E0177A' : '#EBC3D6', pick: () => this.setState({ strategy: o.id }) };
+    });
+    const orderItems = sim.order.map((d, i) => ({ n: i + 1, name: d.name, when: 'Paid off ' + this.monthLabel(d.done) }));
+    const hasLoans = s.loans.length > 0;
+
+    // Learn
+    const lessonData = [
+      { title: 'Flat rate vs real rate (EIR)', body: 'A flat rate charges interest on the full amount for the whole loan, even after you have repaid part of it. The effective interest rate (EIR) charges only on what you still owe, so it shows the real cost. A 6% flat loan over 5 years is about 10.8% EIR. Always compare EIR. From 1 January 2027, Bank Negara bans flat-rate pricing for personal financing.' },
+      { title: 'BNPL is still debt', body: 'Buy now, pay later plans are loans. Since 1 March 2026 BNPL providers are regulated under the Consumer Credit Act 2025 and must check affordability, but several small plans can still add up. Add them to My loans.' },
+      { title: 'What your CCRIS report shows', body: 'CCRIS is Bank Negara’s record of your loans and your repayments over the last 12 months. Lenders check it before approving you, so a missed instalment today can cost you a home loan later.' },
+      { title: 'Think twice before being a guarantor', body: 'If you guarantee a friend’s or relative’s loan and they stop paying, the lender can chase you for the full amount.' },
+      { title: 'How long can I borrow for?', body: 'Most Malaysian banks let private-sector workers repay a personal loan over 1 to 7 years, and 5 years is the most common. Maybank: 2 to 6 years. CIMB Cash Plus: up to 5 years. RHB: 1 to 7 years. Government and GLC staff can often go up to 10 years (Bank Rakyat, Bank Islam, Public Bank BAE). A longer period means a smaller monthly payment but more interest in total, so pick the shortest period you can comfortably afford.' },
+      { title: 'Top-up loans reset the clock', body: 'A top-up gives you a lower monthly instalment by stretching the loan longer, which usually means more interest overall. Compare the new EIR and the total repayment, not just the monthly amount.' }
+    ];
+    const lessons = lessonData.map((l, i) => {
+      const open = s.openLesson === i;
+      return { title: l.title, body: l.body, open: open, sign: open ? '−' : '+', toggle: () => this.setState({ openLesson: open ? -1 : i }) };
+    });
+    const mkToggle = (key, label) => {
+      const on = !!s[key];
+      return { label: label, on: on ? 'true' : 'false', track: on ? '#E0177A' : '#D9A8BF', align: on ? 'flex-end' : 'flex-start', flip: () => this.setState({ [key]: !on }) };
+    };
+    const toggles = [
+      mkToggle('alerts', 'Warn me when my meter turns amber or red'),
+      mkToggle('dueRem', 'Remind me 3 days before each due date')
+    ];
+
+    const titles = { welcome: '', home: 'Dashboard', check: 'Affordability check', dsr: 'DSR calculator', loans: 'My loans', plan: 'Repayment plan', learn: 'Learn & help' };
+
+    // DSR
+    const dsrDefs = [
+      ['house', 'Housing loan'], ['car', 'Car hire-purchase'], ['ptptn', 'PTPTN / study loan'], ['personal', 'Personal loan'],
+      ['card', 'Credit card (monthly payment)'], ['bnpl', 'BNPL instalments (e.g. SPayLater, Atome)'], ['other', 'Other (koperasi, family, etc.)']
+    ];
+    const dsrRows = dsrDefs.map(([k, label]) => ({
+      id: 'dsr-' + k, label: label, value: s.dsr[k],
+      set: (e) => this.setState({ dsr: Object.assign({}, this.state.dsr, { [k]: e.target.value }) })
+    }));
+    const dsrSum = dsrDefs.reduce((a, [k]) => a + (Number(s.dsr[k]) || 0), 0);
+    const dsrN = dsrSum / pay * 100;
+    const dsrLevel = this.level(dsrN);
+    let bankView;
+    if (dsrN < 40) bankView = 'below 40% is generally seen as low risk.';
+    else if (dsrN < 60) bankView = '40% to 60% is acceptable to many banks, but you are getting close to their limits.';
+    else if (dsrN <= 70) bankView = '60% to 70% is a warning zone: many banks may ask for more proof or reject you.';
+    else bankView = 'above 70% is high risk, and a new loan is likely to be rejected.';
+    const room = 0.30 * pay - dsrSum;
+    const roomText = room > 0
+      ? 'you can add up to ' + this.money(room) + ' a month in new repayments and still stay under 30%.'
+      : 'you are already above 30%. Pay down debt before taking anything new.';
+    const fillDsr = () => {
+      const by = (t) => this.state.loans.filter(l => l.type === t).reduce((a, l) => a + Math.round(l.monthly), 0);
+      this.setState({ dsr: { house: by('house'), car: by('car'), ptptn: by('ptptn'), personal: by('personal'), card: by('card'), bnpl: by('bnpl'), other: by('other') } });
+    };
+    const tabFor = (k) => ({ c: screen === k ? '#E0177A' : '#7A5A6A', w: screen === k ? '800' : '500' });
+
+    return {
+      screenTitle: titles[screen],
+      chrome: screen !== 'welcome', isWelcome: screen === 'welcome', isDsr: screen === 'dsr', goDsr: go('dsr'),
+      userName: s.userName, onName: (e) => this.setState({ userName: e.target.value }),
+      dsrRows: dsrRows, dsrPct: Math.round(dsrN), dsrTotal: this.money(dsrSum), dsrLevel: dsrLevel, dsrW: Math.min(100, dsrN / 80 * 100),
+      bankView: bankView, roomText: roomText, fillDsr: fillDsr,
+      isHome: screen === 'home', isCheck: screen === 'check', isLoans: screen === 'loans', isPlan: screen === 'plan', isLearn: screen === 'learn',
+      goHome: go('home'), goCheck: go('check'), goLoans: go('loans'), goPlan: go('plan'), goLearn: go('learn'),
+      tab: { dsr: tabFor('dsr'), home: tabFor('home'), check: tabFor('check'), loans: tabFor('loans'), plan: tabFor('plan'), learn: tabFor('learn') },
+      toastOn: !!s.toast, toast: s.toast,
+
+      homeDti: Math.round(homeDtiN), homeDtiW: Math.min(100, homeDtiN / 60 * 100), homeLevel: homeLevel,
+      homeMonthly: this.money(totalMonthly), homeOwed: this.money(totalOwed),
+      homeAlert: s.alerts && homeLevel.key !== 'g', homeAlertText: homeAlertText,
+      loanCount: s.loans.length,
+      planDate: hasLoans ? this.monthLabel(sim.months) : 'Debt-free today',
+      homePlanSub: hasLoans ? 'Debt-free by ' + this.monthLabel(sim.months) + ' at your current pace' : 'Add a loan to see your debt-free date',
+      planHead: hasLoans ? "You'll be debt-free by" : 'You have no loans',
+      planLine: hasLoans ? sim.months + ' months · ' + this.money(sim.interest) + ' in interest' : 'Add a loan from the Check tab to build your plan.',
+
+      amount: s.amount, amountF: this.money(s.amount),
+      rate: R, rateF: R + '%',
+      typeOpts: typeOpts, typeLabel: cfg.label, typeTip: cfg.tip, lenderOpts: lenderOpts, lenderNote: L.note,
+      amtLabel: s.ltype === 'bnpl' ? 'Order amount' : (s.ltype === 'card' ? 'Card balance to pay off' : 'Loan amount'),
+      amtMin: cfg.amt[0], amtMax: cfg.amt[1], amtStep: cfg.amt[2],
+      showRate: !cfg.fixed && !L.rateFn, showFixedRate: !!cfg.fixed || !!L.rateFn, fixedRateText: L.rateFn ? L.rateText(Number(s.amount) || 0, pay) : (cfg.fixed || ''),
+      rateLabel: cfg.rateLabel, rateMin: cfg.rate ? cfg.rate[0] : 0, rateMax: cfg.rate ? cfg.rate[1] : 0, rateStep: cfg.rate ? cfg.rate[2] : 1,
+      termOpts: termOpts, termCols: cfg.terms.length, termF: termText(n),
+      showTermInput: cfg.method !== 'bnpl',
+      termHint: cfg.method === 'bnpl' ? '. Pick one of the provider\'s plans.' : '. Tap a common length or type years and months.',
+      termYInput: (s.termYText !== null && s.termYText !== undefined && (parseInt(s.termYText, 10) || 0) === Math.floor(s.term / 12)) ? s.termYText : String(Math.floor(s.term / 12)),
+      termMInput: (s.termMText !== null && s.termMText !== undefined && (parseInt(s.termMText, 10) || 0) === s.term % 12) ? s.termMText : String(s.term % 12),
+      onTermYType: (e) => {
+        const v = e.target.value;
+        const m = Math.min(600, Math.max(1, (Math.max(0, parseInt(v, 10) || 0)) * 12 + (this.state.term % 12)));
+        this.setState(Object.assign({ termYText: v, termMText: null, term: m, remind: false }, L.rateByTerm ? { rate: rateForTerm(L, m), rateText: null } : {}));
+      },
+      onTermMType: (e) => {
+        const v = e.target.value;
+        const m = Math.min(600, Math.max(1, Math.floor(this.state.term / 12) * 12 + Math.max(0, parseInt(v, 10) || 0)));
+        this.setState(Object.assign({ termMText: (parseInt(v, 10) || 0) < 12 ? v : null, termYText: null, term: m, remind: false }, L.rateByTerm ? { rate: rateForTerm(L, m), rateText: null } : {}));
+      },
+      termLabel: s.ltype === 'card' ? 'Pay it off over' : (s.ltype === 'bnpl' ? 'Instalment plan' : 'Loan period'),
+      advF: advF, realNote: realNote, costLine: costLine, costLabel: cfg.method === 'bnpl' ? 'Total fees' : 'Total interest',
+      pay: s.pay, payF: this.money(pay),
+      onAmount: (e) => this.setState({ amount: Number(e.target.value), amountText: null, remind: false }),
+      onAmountType: (e) => { const v = e.target.value; this.setState({ amountText: v, amount: Math.max(0, Number(v) || 0), remind: false }); },
+      amountInput: (s.amountText !== null && s.amountText !== undefined && (Number(s.amountText) || 0) === s.amount) ? s.amountText : String(s.amount),
+      onRate: (e) => this.setState({ rate: Number(e.target.value), rateText: null, remind: false }),
+      onRateType: (e) => { const v = e.target.value; this.setState({ rateText: v, rate: Math.min(100, Math.max(0, Number(v) || 0)), remind: false }); },
+      rateInput: (s.rateText !== null && s.rateText !== undefined && (Number(s.rateText) || 0) === s.rate) ? s.rateText : String(s.rate),
+      onPay: (e) => this.setState({ pay: e.target.value, remind: false }),
+      eirF: eirN.toFixed(1) + '%',
+      monthlyF: this.money(monthly), interestF: this.money(interest), totalF: this.money(s.amount + interest),
+      checkLevel: checkLevel, newDti: Math.round(newDtiN), curDti: Math.round(curDtiN), newDtiW: Math.min(100, newDtiN / 60 * 100),
+      checkWarn: checkLevel.key !== 'g',
+      suggestText: suggestText, canSuggest: canSuggest, suggestF: this.money(suggest),
+      useSuggest: () => this.setState({ amount: suggest }),
+      remindLabel: s.remind ? 'Reminder set for tomorrow, 8:30 pm' : 'Remind me tomorrow to decide',
+      setRemind: () => this.setState({ remind: true }),
+      addLoan: addLoan,
+      adding: !!s.adding, notAdding: !s.adding,
+      startAdd: () => this.setState({ adding: true }), cancelAdd: () => this.setState({ adding: false }),
+      newName: s.newName, newLender: s.newLender,
+      onNewName: (e) => this.setState({ newName: e.target.value }),
+      onNewLender: (e) => this.setState({ newLender: e.target.value }),
+
+      loanItems: loanItems, noLoans: !hasLoans,
+
+      extraOpts: extraOpts, stratOpts: stratOpts, orderItems: orderItems,
+      planMonths: sim.months, planInterest: this.money(sim.interest),
+      extraF: this.money(s.extra),
+      showSaving: s.extra > 0 && hasLoans,
+      saveInterest: this.money(base.interest - sim.interest), saveMonths: base.months - sim.months,
+
+      lessons: lessons, toggles: toggles
+    };
+  }
+}
+
+
+class LoanlyApp extends Component {
+  renderVals() {
+    const v = super.renderVals();
+    const on = !!this.state.confirmReset;
+    return Object.assign(v, {
+      confirmReset: on, noConfirm: !on,
+      askReset: () => this.setState({ confirmReset: true }),
+      cancelReset: () => this.setState({ confirmReset: false }),
+      doReset: () => window.resetLoanly()
+    });
+  }
+}
+startLoanly(LoanlyApp);
+
+</script>
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
+}
+</script>
+</body>
+</html>
