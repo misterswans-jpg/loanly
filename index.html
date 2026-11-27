@@ -17,6 +17,9 @@
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
 <style>
 html, body { height: 100%; margin: 0; background: #FFF0F6; }
+@supports (height: 100dvh) { html, body { height: 100dvh; } }
+body { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+main { -webkit-overflow-scrolling: touch; }
 body { overscroll-behavior: none; -webkit-tap-highlight-color: transparent; }
 #app { height: 100%; }
 input, button { touch-action: manipulation; }
@@ -164,7 +167,7 @@ input[type=number], input[type=text] { font-size: 16px !important; }
           </div>
           <div style="display: flex; flex-direction: column; gap: 6px">
             <label for="wpay" style="font-size: 13px; font-weight: 600">Monthly take-home pay (RM, after EPF, SOCSO and tax)</label>
-            <input id="wpay" type="number" min="500" step="50" value="{{pay}}" onInput="{{onPay}}" onChange="{{onPay}}" style="min-height: 48px; border-radius: 12px; border: 1px solid #EBC3D6; padding: 0 14px; font: inherit; font-size: 15px; color: #2A0F1D; background: #FFFFFF">
+            <input id="wpay" type="number" inputmode="decimal" min="500" step="50" value="{{pay}}" onInput="{{onPay}}" onChange="{{onPay}}" style="min-height: 48px; border-radius: 12px; border: 1px solid #EBC3D6; padding: 0 14px; font: inherit; font-size: 15px; color: #2A0F1D; background: #FFFFFF">
           </div>
           <button type="button" onClick="{{goHome}}" style="min-height: 54px; border-radius: 14px; border: none; background: #E0177A; color: #FFFFFF; font: inherit; font-size: 16px; font-weight: 800; cursor: pointer">Get started</button>
           <span style="font-size: 12px; color: #6B4A5A; text-align: center">Free to use. We never sell you loans.</span>
@@ -182,7 +185,7 @@ input[type=number], input[type=text] { font-size: 16px !important; }
         <section style="background: #FFFFFF; border: 1px solid #F8D7E6; border-radius: 18px; padding: 16px; display: flex; flex-direction: column; gap: 12px">
           <div style="display: flex; flex-direction: column; gap: 6px">
             <label for="dpay" style="font-size: 13px; font-weight: 700">Net monthly income (RM)</label>
-            <input id="dpay" type="number" min="500" step="50" value="{{pay}}" onInput="{{onPay}}" onChange="{{onPay}}" style="min-height: 44px; border-radius: 10px; border: 1px solid #EBC3D6; padding: 0 12px; font: inherit; font-size: 15px; font-weight: 600; color: #2A0F1D; background: #FFFFFF">
+            <input id="dpay" type="number" inputmode="decimal" min="500" step="50" value="{{pay}}" onInput="{{onPay}}" onChange="{{onPay}}" style="min-height: 44px; border-radius: 10px; border: 1px solid #EBC3D6; padding: 0 12px; font: inherit; font-size: 15px; font-weight: 600; color: #2A0F1D; background: #FFFFFF">
           </div>
           <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid #F8D7E6; padding-top: 10px">
             <span style="font-size: 13px; font-weight: 700">Monthly repayments (RM)</span>
@@ -191,7 +194,7 @@ input[type=number], input[type=text] { font-size: 16px !important; }
           <sc-for list="{{dsrRows}}" as="d" hint-placeholder-count="7">
             <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px">
               <label for="{{d.id}}" style="font-size: 13px; line-height: 1.35; flex: 1">{{d.label}}</label>
-              <input id="{{d.id}}" type="number" min="0" step="10" value="{{d.value}}" onInput="{{d.set}}" onChange="{{d.set}}" style="width: 110px; min-height: 44px; border-radius: 10px; border: 1px solid #EBC3D6; padding: 0 10px; font: inherit; font-size: 14px; font-weight: 600; color: #2A0F1D; background: #FFFFFF; text-align: right">
+              <input id="{{d.id}}" type="number" inputmode="decimal" min="0" step="10" value="{{d.value}}" onInput="{{d.set}}" onChange="{{d.set}}" style="width: 110px; min-height: 44px; border-radius: 10px; border: 1px solid #EBC3D6; padding: 0 10px; font: inherit; font-size: 14px; font-weight: 600; color: #2A0F1D; background: #FFFFFF; text-align: right">
             </div>
           </sc-for>
         </section>
@@ -287,7 +290,7 @@ input[type=number], input[type=text] { font-size: 16px !important; }
           </div>
           <div style="display: flex; flex-direction: column; gap: 6px">
             <label for="pay" style="font-size: 13px; font-weight: 600">Your take-home pay (RM per month)</label>
-            <input id="pay" type="number" min="500" step="50" value="{{pay}}" onChange="{{onPay}}" style="min-height: 44px; border-radius: 10px; border: 1px solid #EBC3D6; padding: 0 12px; font: inherit; font-size: 15px; font-weight: 600; color: #2A0F1D; background: #FFFFFF">
+            <input id="pay" type="number" inputmode="decimal" min="500" step="50" value="{{pay}}" onChange="{{onPay}}" style="min-height: 44px; border-radius: 10px; border: 1px solid #EBC3D6; padding: 0 12px; font: inherit; font-size: 15px; font-weight: 600; color: #2A0F1D; background: #FFFFFF">
           </div>
         </section>
 
